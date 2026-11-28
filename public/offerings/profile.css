@@ -35,7 +35,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .sidebar-links a span { display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: 5px; background: var(--tint); color: var(--blue); font: 700 10px/1 system-ui, sans-serif; }
 .site-main { min-width: 0; }
 .frame { width: min(1020px, calc(100% - 76px)); margin-inline: auto; }
-.topbar { position: sticky; top: 0; z-index: 2; background: #ffffffed; border-bottom: 1px solid var(--line); }
+.topbar { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--line); }
 .topbar nav { min-height: 62px; display: flex; align-items: center; justify-content: flex-end; gap: 5px 14px; flex-wrap: wrap; }
 .topbar a { padding: 7px 12px; border-radius: 8px; font-size: 14px; font-weight: 700; text-decoration: none; }
 .topbar a:hover { background: var(--tint); }
@@ -56,6 +56,8 @@ h1 { font-size: clamp(52px, 7vw, 86px); font-weight: 700; letter-spacing: -.07em
 .secondary:hover { background: var(--tint); }
 .about { display: grid; grid-template-columns: 135px minmax(0, 1fr); gap: 14px 20px; padding: 21px 24px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); }
 .about h2 { font-size: 21px; margin-top: 2px; }
+.about-copy { min-width: 0; }
+.about-copy p + p { margin-top: 14px; }
 .about p, .service-card p, .project > p:not(.eyebrow), .feature-project > div > p:not(.eyebrow), .cv-body { color: var(--muted); }
 .section { margin-top: 41px; }
 .section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 9px 20px; flex-wrap: wrap; margin-bottom: 15px; }
