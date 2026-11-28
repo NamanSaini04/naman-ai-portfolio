@@ -58,14 +58,14 @@ h1 { font-size: clamp(52px, 7vw, 86px); font-weight: 700; letter-spacing: -.07em
 .about h2 { font-size: 21px; margin-top: 2px; }
 .about-copy { min-width: 0; }
 .about-copy p + p { margin-top: 14px; }
-.about p, .service-card p, .project > p:not(.eyebrow), .feature-project > div > p:not(.eyebrow), .cv-body { color: var(--muted); }
+.about p, .service-card p, .project > p:not(.eyebrow), .cv-body { color: var(--muted); }
 .section { margin-top: 41px; }
 .section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 9px 20px; flex-wrap: wrap; margin-bottom: 15px; }
 .section-heading h2, .contact h2 { font-size: clamp(26px, 3.4vw, 32px); }
 .text-link, .card-link { color: var(--blue); font-weight: 700; font-size: 14px; text-decoration: none; }
 .text-link:hover, .service-card:hover .card-link { text-decoration: underline; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.service-card, .project, .feature-project { padding: 21px; border: 1px solid var(--line); background: var(--paper); border-radius: 13px; }
+.service-card, .project { padding: 21px; border: 1px solid var(--line); background: var(--paper); border-radius: 13px; }
 .service-card, .project { display: flex; align-items: flex-start; flex-direction: column; text-decoration: none; }
 .service-card:hover { border-color: #a5b8e2; box-shadow: 0 4px 14px #23387112; }
 .mark { width: 37px; height: 37px; display: grid; place-items: center; color: var(--blue); background: var(--tint); border-radius: 9px; margin-bottom: 12px; }
@@ -77,10 +77,8 @@ h1 { font-size: clamp(52px, 7vw, 86px); font-weight: 700; letter-spacing: -.07em
 .service-card p, .project > p:not(.eyebrow) { margin: 7px 0 15px; font-size: 15px; }
 .card-link, .project .text-link { margin-top: auto; }
 .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.feature-project { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .48fr); gap: 24px; align-items: center; }
-.feature-project h3 { font-size: 29px; margin-top: 7px; }
-.feature-project > div > p:not(.eyebrow) { margin: 9px 0 16px; }
 .project h3 { margin-top: 7px; }
+.project .results { width: 100%; margin-bottom: 16px; }
 .results { display: grid; border-radius: 10px; background: var(--tint); padding-inline: 16px; }
 .results > div { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding-block: 11px; }
 .results > div + div { border-top: 1px solid #cad7f0; }
@@ -109,7 +107,7 @@ h1 { font-size: clamp(52px, 7vw, 86px); font-weight: 700; letter-spacing: -.07em
   .site-layout { grid-template-columns: 185px minmax(0, 1fr); }
   .sidebar { padding-inline: 16px; }
   .frame { width: calc(100% - 42px); }
-  .service-card, .project, .feature-project { padding: 17px; }
+  .service-card, .project { padding: 17px; }
   .service-card h3 { font-size: 19px; }
 }
 @media (max-width: 760px) {
@@ -131,7 +129,7 @@ h1 { font-size: clamp(52px, 7vw, 86px); font-weight: 700; letter-spacing: -.07em
 @media (max-width: 590px) {
   .frame { width: calc(100% - 32px); }
   .sidebar { padding-inline: 16px; }
-  .about, .cards, .projects, .feature-project { grid-template-columns: 1fr; }
+  .about, .cards, .projects { grid-template-columns: 1fr; }
   .about { gap: 7px; padding: 16px; }
   .service-card { position: relative; padding-left: 65px; }
   .mark { position: absolute; left: 17px; top: 17px; }
