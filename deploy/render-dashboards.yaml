@@ -1,0 +1,93 @@
+# Import this Blueprint from the portfolio repository using the path deploy/render-dashboards.yaml.
+# Free compute is selected for initial testing. Custom-domain allowances depend on the Render workspace plan.
+services:
+  - type: web
+    name: naman-postmortem-dashboard
+    runtime: python
+    repo: https://github.com/NamanSaini04/incident-postmortem-generator
+    branch: main
+    plan: free
+    autoDeployTrigger: commit
+    buildCommand: >-
+      python -m pip install -r requirements.txt
+    startCommand: >-
+      python -m streamlit run streamlit_app.py
+      --server.address=0.0.0.0
+      --server.port=$PORT
+      --server.headless=true
+    healthCheckPath: /_stcore/health
+    domains:
+      - postmortem.naman-saini.com
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.14"
+      - key: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+        value: "false"
+      - key: PMGEN_LIVE
+        value: "0"
+  - type: web
+    name: naman-intrusion-dashboard
+    runtime: python
+    repo: https://github.com/NamanSaini04/Network-Intrusion-detection-msc-dissertation
+    branch: main
+    plan: free
+    autoDeployTrigger: commit
+    buildCommand: >-
+      python -m pip install 'pandas>=2.0' 'plotly>=5.24' 'streamlit>=1.38'
+    startCommand: >-
+      python -m streamlit run streamlit_app.py
+      --server.address=0.0.0.0
+      --server.port=$PORT
+      --server.headless=true
+    healthCheckPath: /_stcore/health
+    domains:
+      - intrusion.naman-saini.com
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.14"
+      - key: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+        value: "false"
+  - type: web
+    name: naman-fraud-dashboard
+    runtime: python
+    repo: https://github.com/NamanSaini04/Financial-fraud-detection
+    branch: main
+    plan: free
+    autoDeployTrigger: commit
+    buildCommand: >-
+      python -m pip install -r requirements.txt
+    startCommand: >-
+      python -m streamlit run dashboard/app.py
+      --server.address=0.0.0.0
+      --server.port=$PORT
+      --server.headless=true
+    healthCheckPath: /_stcore/health
+    domains:
+      - fraud.naman-saini.com
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.14"
+      - key: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+        value: "false"
+  - type: web
+    name: naman-sales-dashboard
+    runtime: python
+    repo: https://github.com/NamanSaini04/ecommerce-sales-analytics
+    branch: main
+    plan: free
+    autoDeployTrigger: commit
+    buildCommand: >-
+      python -m pip install -r requirements.txt
+    startCommand: >-
+      python -m streamlit run dashboard/app.py
+      --server.address=0.0.0.0
+      --server.port=$PORT
+      --server.headless=true
+    healthCheckPath: /_stcore/health
+    domains:
+      - sales.naman-saini.com
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.14"
+      - key: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+        value: "false"
