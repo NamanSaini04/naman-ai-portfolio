@@ -78,6 +78,7 @@ h1 { font-size: clamp(52px, 7vw, 86px); font-weight: 700; letter-spacing: -.07em
 .card-link, .project .text-link { margin-top: auto; }
 .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .project h3 { margin-top: 7px; }
+.project-number { margin-right: 9px; color: var(--blue); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .project .results { width: 100%; margin-bottom: 16px; }
 .results { display: grid; border-radius: 10px; background: var(--tint); padding-inline: 16px; }
 .results > div { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding-block: 11px; }
