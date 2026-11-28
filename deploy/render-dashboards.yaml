@@ -1,5 +1,5 @@
 # Import this Blueprint from the portfolio repository using the path deploy/render-dashboards.yaml.
-# Free compute is selected for initial testing. Custom-domain allowances depend on the Render workspace plan.
+# Free compute is selected for initial testing. Add custom domains after account billing and DNS are confirmed.
 services:
   - type: web
     name: naman-postmortem-dashboard
@@ -16,8 +16,6 @@ services:
       --server.port=$PORT
       --server.headless=true
     healthCheckPath: /_stcore/health
-    domains:
-      - postmortem.naman-saini.com
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.14"
@@ -40,8 +38,6 @@ services:
       --server.port=$PORT
       --server.headless=true
     healthCheckPath: /_stcore/health
-    domains:
-      - intrusion.naman-saini.com
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.14"
@@ -62,8 +58,6 @@ services:
       --server.port=$PORT
       --server.headless=true
     healthCheckPath: /_stcore/health
-    domains:
-      - fraud.naman-saini.com
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.14"
@@ -84,8 +78,6 @@ services:
       --server.port=$PORT
       --server.headless=true
     healthCheckPath: /_stcore/health
-    domains:
-      - sales.naman-saini.com
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.14"
