@@ -22,7 +22,7 @@ export const caseStudies = {
       'Rare classes remained difficult: CICIDS2017 Heartbleed, SQL Injection and Infiltration had extremely small test support, while UNSW-NB15 Analysis and Backdoor showed weak Random Forest F1 despite stronger aggregate performance.'
     ],
     caveat: 'The two datasets used different evaluation designs and should not be treated as a direct numerical difficulty comparison. CICIDS2017 used capped sampling and had a limited pre-split median-imputation leakage risk; the reported CICIDS2017 XGBoost run used a reduced 6,068-row stratified training subset; UNSW-NB15 neural runs used one epoch; and feature selection/class weighting were not isolated through controlled ablation studies. These are benchmark results, not deployment-readiness evidence.',
-    dashboard: 'https://network-intrusion-detection-msc-dissertation-ex6wvrexwqwikdcrz.streamlit.app/',
+    dashboard: 'https://namansaini04.github.io/naman-ai-portfolio/intrusion/',
     dashboardType: 'Interactive dissertation results dashboard',
     dashboardLabel: 'Compare model performance, dataset-specific metrics, class support and minority-attack behaviour',
     sourceEvidence: 'https://github.com/NamanSaini04/Network-Intrusion-detection-msc-dissertation/blob/main/RESULTS.md'
@@ -49,9 +49,9 @@ export const caseStudies = {
       'I also found that fraud was more common around 2–4 AM, and the median fraudulent payment was only $9.25. That reinforced why checking only large transactions would miss a lot of suspicious activity.',
     ],
     caveat: 'One historical dataset spanning two days; anonymised inputs, few fraud examples, no operational monitoring, and illustrative rather than observed cost savings.',
-    dashboard: 'https://financial-fraud-detection-9arzobmjkhfrofqg4dqma4.streamlit.app/',
-    dashboardType: 'Published Streamlit dashboard · Held-out model evaluation and interactive cost scenarios',
-    dashboardLabel: 'Explore model results and charts, adjust fraud-review costs and thresholds, and score sample transactions',
+    dashboard: 'https://namansaini04.github.io/naman-ai-portfolio/fraud/',
+    dashboardType: 'GitHub Pages dashboard · Held-out evaluation and interactive cost scenarios',
+    dashboardLabel: 'Explore model results, adjust fraud-review costs and thresholds, and inspect saved transaction scores',
     localCommand: 'streamlit run dashboard/app.py',
     sourceEvidence: 'https://github.com/NamanSaini04/Financial-fraud-detection/blob/main/reports/business_insights.md'
   },
@@ -77,8 +77,8 @@ export const caseStudies = {
       'I tested a 12-month sales forecast against an unseen year and reached 17.6% MAPE, outperforming the seasonal-naive benchmark reported in the project. That gives a measurable baseline for further forecasting improvements.'
     ],
     caveat: 'Based on the public Sample Superstore benchmark, not private records of a company I worked for. Discount associations do not by themselves establish causation, and suggested profit improvements have not been implemented or measured. The repository also includes a separate synthetic-data generator for testing.',
-    dashboard: 'https://namansaini04-ecommerce-sales-analytics-dashboardapp-zvws3u.streamlit.app/',
-    dashboardType: 'Project-reported public Streamlit dashboard',
+    dashboard: 'https://namansaini04.github.io/naman-ai-portfolio/sales/',
+    dashboardType: 'GitHub Pages dashboard · Historical Superstore analysis',
     dashboardLabel: 'Explore revenue, profitability, discounting and customer groups',
     sourceEvidence: 'https://github.com/NamanSaini04/ecommerce-sales-analytics/blob/main/README.md',
     visual: {
@@ -110,9 +110,9 @@ export const caseStudies = {
       'Several important findings were mistakes in my own answer keys and scoring. They are documented as corrections rather than silently fixed.',
     ],
     caveat: 'All incidents and answer keys are synthetic and were written by the project author. The generator and the reviewer agent use the same model family, and most results come from one run per incident, so they show the pipeline behaves as designed rather than accuracy on real incidents. The public demo shows saved reports and makes no API calls.',
-    dashboard: 'https://incident-postmortem-generator-fpcsgufbx6gwrke2fyxqpm.streamlit.app/',
-    dashboardType: 'Streamlit demo of saved reports (no API calls)',
-    dashboardLabel: 'Pick an incident, inspect its timeline, evidence and ATT&CK mapping, and see the independent verification',
+    dashboard: 'https://namansaini04.github.io/naman-ai-portfolio/postmortem/',
+    dashboardType: 'GitHub Pages explorer of saved reports (no API calls)',
+    dashboardLabel: 'Pick an incident, inspect its timeline, evidence and ATT&CK mapping, and see the recorded verification checks',
     sourceEvidence: 'https://github.com/NamanSaini04/incident-postmortem-generator/blob/main/docs/technical_report.md',
     visual: {
       src: '/project-previews/incident-postmortem-timeline.png',

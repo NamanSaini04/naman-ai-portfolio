@@ -14,6 +14,10 @@ const load = page => {
   return context;
 };
 const call = (context, code) => vm.runInContext(code, context);
+const captureExport = context => {
+  call(context, 'download = (filename, content, type) => { snapshotExport = {filename, content, type}; }; exportCurrent();');
+  return call(context, 'snapshotExport');
+};
 
 const sales = load('sales');
 assert.equal(call(sales, 'filteredSales().length'), 9993);
@@ -30,6 +34,11 @@ assert.ok(Math.abs(call(sales, 'filteredSales().reduce((n,r)=>n+r.sales,0)') - w
 call(sales, 'state.region="All";state.category="All"');
 assert.equal(call(sales, 'rfm(salesRows).length'), 793);
 assert.equal(call(sales, 'rfm(salesRows).filter(r=>r.segment==="Unclassified").length'), 0);
+call(sales, 'state.region="West";state.category="Furniture";');
+const salesExport = captureExport(sales);
+assert.equal(salesExport.type, 'text/csv');
+assert.equal(salesExport.content.split('\r\n').length, westFurniture.length + 1);
+call(sales, 'state.region="All";state.category="All";');
 
 const fraud = load('fraud');
 assert.equal(fraud.snapshot.thresholds.length, 99);
@@ -47,6 +56,8 @@ for (const [fn, fp] of [[0,0],[2000,1],[10,200],[0,5]]) {
   const actual = call(fraud, 'fraudCost(bestFraud())');
   assert.equal(actual, Math.min(...fraud.snapshot.thresholds.map(r=>r.fn*fn+r.fp*fp)));
 }
+const fraudExport = captureExport(fraud);
+assert.equal(fraudExport.content.split('\r\n').length, 100);
 
 const intrusion = load('intrusion');
 assert.equal(intrusion.snapshot.models.length, 14);
@@ -62,6 +73,9 @@ for (const incident of postmortem.snapshot.incidents) {
   assert.ok(incident.evidence.length > 0 && incident.timeline.length > 0);
   assert.ok(incident.markdown.includes(incident.report.incident_id));
 }
+const reportExport = captureExport(postmortem);
+assert.equal(reportExport.type, 'application/json');
+assert.equal(JSON.parse(reportExport.content).incident_id, 'INC-2026-001');
 
 const views = {
   sales: ['overview','products','customers','forecast','method'],
