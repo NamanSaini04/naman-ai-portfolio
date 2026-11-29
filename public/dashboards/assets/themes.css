@@ -1,0 +1,258 @@
+/* Dashboard colour identities. Scope is limited to standalone dashboard pages. */
+:root {
+  --canvas: #f5f7fb;
+  --surface: #ffffff;
+  --surface-alt: #f5f7fb;
+  --header: #ffffff;
+  --sidebar: #fbfcff;
+  --wash: #e7edff;
+  --secondary: #087f77;
+  --chart-3: #8551b5;
+  --on-accent: #ffffff;
+  --track: #edf1f8;
+  --input-border: #ced8e9;
+  --info-bg: #edf1ff;
+  --info-ink: #405581;
+  --info-line: #dce4ff;
+  --success-bg: #e7f5ee;
+  --success-ink: #126b4e;
+  --success-line: #c7e5d5;
+  --warning-bg: #fff6e6;
+  --warning-ink: #805015;
+  --warning-line: #eed8b2;
+  --danger: #ad3f53;
+  --danger-bg: #fff0f0;
+  --danger-line: #efd5da;
+}
+
+/* Violet / orchid: evidence, interpretation and report review. */
+body[data-page="postmortem"], .hub-card[data-theme="postmortem"] {
+  --accent: #7132bb;
+  --secondary: #b32f73;
+  --chart-3: #287d91;
+  --ink: #302046;
+  --muted: #6d607d;
+  --line: #e3d9ee;
+  --soft: #f0e5ff;
+  --canvas: #faf7ff;
+  --surface-alt: #f7f0ff;
+  --header: #fefbff;
+  --sidebar: #fbf7ff;
+  --wash: #ebdbff;
+  --track: #efe6f7;
+  --input-border: #d7c8e7;
+  --info-bg: #f3eaff;
+  --info-ink: #5f3d83;
+  --info-line: #dfcef4;
+}
+
+/* Ocean teal / marine blue: network telemetry and model evaluation. */
+body[data-page="intrusion"], .hub-card[data-theme="intrusion"] {
+  --accent: #086e7d;
+  --secondary: #245fc5;
+  --chart-3: #a06318;
+  --ink: #153b43;
+  --muted: #526f76;
+  --line: #d3e7e9;
+  --soft: #def2f3;
+  --canvas: #f2fafb;
+  --surface-alt: #edf8f9;
+  --header: #f8fefe;
+  --sidebar: #f3fbfc;
+  --wash: #cfeef1;
+  --track: #e2f0f2;
+  --input-border: #bad8de;
+  --info-bg: #e5f5f7;
+  --info-ink: #315f69;
+  --info-line: #c7e5ea;
+}
+
+/* Cranberry / warm gold: financial risk and decision trade-offs. */
+body[data-page="fraud"], .hub-card[data-theme="fraud"] {
+  --accent: #ad294c;
+  --secondary: #91671b;
+  --chart-3: #5269ad;
+  --ink: #492332;
+  --muted: #795d69;
+  --line: #ecd7df;
+  --soft: #fbe5ec;
+  --canvas: #fff7f9;
+  --surface-alt: #fff0f4;
+  --header: #fffafb;
+  --sidebar: #fff7fa;
+  --wash: #ffdae5;
+  --track: #f8e5ec;
+  --input-border: #e3bccb;
+  --info-bg: #fff0f4;
+  --info-ink: #85445b;
+  --info-line: #f0d4dd;
+}
+
+/* Emerald / harvest gold: retail revenue, margin and customer value. */
+body[data-page="sales"], .hub-card[data-theme="sales"] {
+  --accent: #1a6a43;
+  --secondary: #996517;
+  --chart-3: #5e5aae;
+  --ink: #234431;
+  --muted: #5c7263;
+  --line: #d9e6d7;
+  --soft: #e4f2de;
+  --canvas: #f7faf2;
+  --surface: #fffffc;
+  --surface-alt: #f1f7e9;
+  --header: #fcfef7;
+  --sidebar: #f7fbf2;
+  --wash: #deefcf;
+  --track: #e6efde;
+  --input-border: #c3d8be;
+  --info-bg: #edf6e5;
+  --info-ink: #48683a;
+  --info-line: #d6e7ca;
+}
+
+/* Burnt orange / iris: SOC workload, response and operational exposure. */
+body[data-page="incidents"], .hub-card[data-theme="incidents"] {
+  --accent: #a44715;
+  --secondary: #7353a6;
+  --chart-3: #1c7a7c;
+  --ink: #4b3021;
+  --muted: #7b6656;
+  --line: #ecdece;
+  --soft: #ffecd9;
+  --canvas: #fff9f2;
+  --surface: #fffefd;
+  --surface-alt: #fff3e6;
+  --header: #fffcf7;
+  --sidebar: #fff9f1;
+  --wash: #ffe5c9;
+  --track: #f6e8d9;
+  --input-border: #e3ccb1;
+  --info-bg: #fff0e1;
+  --info-ink: #87532c;
+  --info-line: #f0d8bd;
+}
+
+/* Sky blue / turquoise: flight operations and travel patterns. */
+body[data-page="airline"], .hub-card[data-theme="airline"] {
+  --accent: #235bbb;
+  --secondary: #087b86;
+  --chart-3: #a04c89;
+  --ink: #1d385b;
+  --muted: #5b7089;
+  --line: #d7e4f2;
+  --soft: #e2efff;
+  --canvas: #f3f8ff;
+  --surface-alt: #edf5ff;
+  --header: #f9fcff;
+  --sidebar: #f4f9ff;
+  --wash: #d4e7ff;
+  --track: #e4edf9;
+  --input-border: #c2d5ee;
+  --info-bg: #e9f3ff;
+  --info-ink: #365f8b;
+  --info-line: #cee1f6;
+}
+
+/* Midnight / mint / orchid: a distinct defensive investigation workspace. */
+body[data-page="soc"], .hub-card[data-theme="soc"] {
+  color-scheme: dark;
+  --accent: #6ee7cd;
+  --secondary: #e5a5f3;
+  --chart-3: #91b6ff;
+  --ink: #eef6ff;
+  --muted: #b4c5db;
+  --line: #304660;
+  --soft: #173d44;
+  --canvas: #0b1526;
+  --surface: #14253c;
+  --surface-alt: #1a304b;
+  --header: #102035;
+  --sidebar: #101e32;
+  --wash: #153b48;
+  --track: #29445d;
+  --input-border: #3c5675;
+  --on-accent: #092b27;
+  --info-bg: #17353e;
+  --info-ink: #bdeee1;
+  --info-line: #2d5860;
+  --success-bg: #173c34;
+  --success-ink: #91e5bd;
+  --success-line: #315d4c;
+  --warning-bg: #3a3023;
+  --warning-ink: #f6dba4;
+  --warning-line: #6c5638;
+  --danger: #f19ca9;
+  --danger-bg: #402b3a;
+  --danger-line: #684251;
+}
+
+/* Amber / slate blue: a warm editorial identity for hiring intelligence. */
+body[data-page="jobs"], .hub-card[data-theme="jobs"] {
+  --accent: #8c5912;
+  --secondary: #2b6590;
+  --chart-3: #8d4d83;
+  --ink: #423420;
+  --muted: #75664e;
+  --line: #e9dfcb;
+  --soft: #faefd4;
+  --canvas: #fcf9f1;
+  --surface: #fffefa;
+  --surface-alt: #faf2e1;
+  --header: #fffdf7;
+  --sidebar: #fcf8ef;
+  --wash: #ffedbf;
+  --track: #f2e8d3;
+  --input-border: #dfcfaf;
+  --info-bg: #fbf0d8;
+  --info-ink: #785b26;
+  --info-line: #eadbb9;
+}
+
+body, .hub-card {
+  --chart-1: var(--accent);
+  --chart-2: var(--secondary);
+}
+
+/* Colour-only overrides: the existing structure, sizing and controls are kept. */
+body { color: var(--ink); background: var(--canvas); }
+.topbar { background: var(--header); border-color: var(--line); }
+.brand img { border-color: var(--input-border); }
+.sidebar { background: var(--sidebar); }
+.main { background-image: radial-gradient(ellipse at 100% 0%, var(--wash), transparent 56%); }
+.side-links a[aria-current=page] { background: var(--soft); }
+.field select, .field input[type=search], .field input[type=number],
+.field input[type=text], .field textarea { background: var(--surface); border-color: var(--input-border); }
+.metric, .panel { background: var(--surface); border-color: var(--line); }
+.metric dd { color: var(--accent); }
+.metric:nth-child(2) { border-top-color: var(--secondary); }
+.metric:nth-child(3) { border-top-color: var(--chart-3); }
+.metric:nth-child(4) { border-top-color: var(--accent); }
+.bar-track { background: var(--track); }
+.bar-fill.negative { background: var(--danger); }
+.chart-grid { stroke: var(--line); }
+th { background: var(--surface-alt); }
+th, td { border-color: var(--line); }
+tbody tr:hover { background: var(--surface-alt); }
+.section-note { background: var(--info-bg); color: var(--info-ink); border-color: var(--info-line); }
+.section-note.amber { background: var(--warning-bg); color: var(--warning-ink); border-color: var(--warning-line); }
+.status, .pill.good { background: var(--success-bg); color: var(--success-ink); border-color: var(--success-line); }
+.status.amber, .pill.warn { background: var(--warning-bg); color: var(--warning-ink); border-color: var(--warning-line); }
+.button { background: var(--surface); border-color: var(--input-border); }
+.button:hover { background: var(--soft); border-color: var(--accent); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.button.primary:hover { background: var(--accent); }
+.button.quiet { background: transparent; border-color: var(--line); }
+.matrix div { background: var(--success-bg); border-color: var(--success-line); }
+.matrix div.bad { background: var(--danger-bg); border-color: var(--danger-line); }
+.reading, .report-text { color: var(--ink); }
+.timeline-item { border-color: var(--line); }
+.timeline-item::before { background: var(--secondary); border-color: var(--surface); }
+.timeline-item.key::before { background: var(--accent); }
+.hub-card { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.hub-card:hover { border-color: var(--accent); box-shadow: 0 15px 35px #243b6618; }
+.hub-card .eyebrow, .hub-card .card-metric { color: var(--accent); }
+.hub-card .card-link { border-color: var(--line); }
+.hub-card .card-link, .hub-card .card-metric { color: var(--accent); }
+button:focus-visible, a:focus-visible, select:focus-visible,
+input:focus-visible, textarea:focus-visible, summary:focus-visible { outline-color: var(--accent); }
+::selection { background: var(--accent); color: var(--on-accent); }
