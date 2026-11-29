@@ -1,6 +1,6 @@
 # GitHub Pages dashboards
 
-The four selected-project dashboards are browser applications. They are sourced
+All eight portfolio dashboards are browser applications. They are sourced
 from `public/dashboards/` and published from the `gh-pages` branch of this
 repository. The portfolio itself remains on its existing Vercel deployment.
 
@@ -12,6 +12,10 @@ Public hub: https://namansaini04.github.io/naman-ai-portfolio/
 | Network Intrusion Detection | `/intrusion/` |
 | Financial Fraud Analytics | `/fraud/` |
 | E-commerce Sales Analytics | `/sales/` |
+| Cybersecurity Incident Analytics | `/incidents/` |
+| Airline Delay Analytics | `/airline/` |
+| Cybersecurity SOC Copilot | `/soc/` |
+| UK Data & AI Job Market | `/jobs/` |
 
 ## Runtime
 
@@ -47,6 +51,13 @@ results, not a live data feed.
   verifier runs during export. Results shown publicly are recorded export-time
   checks, not a claim that the browser re-verifies evidence or generates reports.
 
+## Remaining four dashboards
+
+- **Incidents:** the original cleaning pipeline reproduces 18,000 synthetic records and the saved headline totals. Null response times stay null and are excluded from the SLA denominator. A pandas-2 compatibility adapter changes only the text-column selector; totals and rates are asserted against the repository output.
+- **Airline:** committed 2015 aggregates preserve carrier-specific and national scopes. The external 2024 benchmark remains a separate tab. Cost recovery is an explicitly hypothetical scenario.
+- **SOC:** the deterministic workflow runs once per fixture during export, producing three saved investigations and original PDFs. Analyst review runs in session storage in the browser. Reviewed JSON includes that session history; original PDFs remain unreviewed snapshots. No actions or API calls are executed.
+- **Jobs:** all six committed aggregate exports, including source completeness and low-sample flags. The data date remains visible; this is not a current vacancy feed. Role and seniority salary quantiles are not averaged together.
+
 ## Refreshing the data
 
 Check out the four original repositories into a parent directory using the
@@ -56,8 +67,11 @@ The exporter needs `pandas`, `numpy`, `scikit-learn`, `xgboost`, `joblib`,
 
 ```sh
 python scripts/export-dashboard-data.py --sources /absolute/path/to/checkouts
+python scripts/export-remaining-dashboard-data.py --sources /absolute/path/to/checkouts
 node scripts/check-dashboard-data.mjs
 ```
+
+The second exporter additionally expects `airline-source`, `incidents-source`, `soc-source` and `jobs-source` directories, and uses ReportLab for the saved SOC PDFs.
 
 Inspect the diffs and provenance commits before publishing changed snapshots.
 Export asserts the original fraud cutoff counts and that all six reports pass

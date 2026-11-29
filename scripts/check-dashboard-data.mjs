@@ -2,15 +2,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const source = fs.readFileSync(new URL('../public/dashboards/assets/dashboard.js', import.meta.url), 'utf8')
+const remaining = fs.readFileSync(new URL('../public/dashboards/assets/remaining.js', import.meta.url), 'utf8').replace('export function', 'function');
+const source = remaining + '\n' + fs.readFileSync(new URL('../public/dashboards/assets/dashboard.js', import.meta.url), 'utf8')
+  .replace(/^import[^\n]+\n/, '')
   .replaceAll('import.meta.url', '"https://example.com/assets/dashboard.js"')
   .replace(/init\(\);\s*$/, '');
 const read = key => JSON.parse(fs.readFileSync(new URL(`../public/dashboards/data/${key}.json`, import.meta.url)));
 const load = page => {
-  const context = vm.createContext({document: {body: {dataset: {page, root: '../'}}, querySelector: () => null}, console, Intl, URL, Set, Map});
+  const context = vm.createContext({document: {body: {dataset: {page, root: '../'}}, querySelector: () => null}, console, Intl, URL, Set, Map, structuredClone});
   vm.runInContext(source, context);
   context.snapshot = read(page);
-  vm.runInContext('data = snapshot; if (page === "sales") salesRows = data.rows.map(row => Object.fromEntries(data.columns.map((key, i) => [key, row[i]])));', context);
+  vm.runInContext('data = snapshot; if (page === "sales") salesRows = data.rows.map(row => Object.fromEntries(data.columns.map((key, i) => [key, row[i]]))); extra.init(page);', context);
   return context;
 };
 const call = (context, code) => vm.runInContext(code, context);
@@ -82,21 +84,62 @@ const views = {
   fraud: ['overview','threshold','samples','method'],
   intrusion: ['overview','classes','distribution','method'],
   postmortem: ['overview','timeline','evidence','attack','causes','response','actions','report','verification'],
+  airline: ['overview','time','airlines','geography','cost','benchmark','method'],
+  incidents: ['overview','attacks','response','financial','method'],
+  jobs: ['overview','skills','salaries','work','employers','method'],
+  soc: ['overview','investigation','knowledge','review','trace','reports','method'],
 };
 let rendered = 0;
 for (const [page, tabs] of Object.entries(views)) {
   const context = load(page);
-  const variants = page==='postmortem' ? 6 : page==='intrusion' ? 2 : 1;
+  const variants = page==='postmortem' ? 6 : page==='intrusion' ? 2 : page==='soc' ? 3 : 1;
   for (let i=0; i<variants; i++) {
     if (page==='postmortem') call(context, `state.incident="${i}"`);
     if (page==='intrusion') call(context, `state.dataset="${i?'UNSW-NB15':'CICIDS2017'}"`);
+    if (page==='soc') call(context, `state.socCase="${i}"`);
     for (const tab of tabs) {
       call(context, `state.tab="${tab}"`);
-      const html = call(context, `${page}View()`);
+      const html = call(context, ['airline','incidents','jobs','soc'].includes(page) ? `extra.view("${page}")` : `${page}View()`);
       assert.ok(!/\b(?:NaN|undefined|Infinity)\b/.test(html), `${page}/${tab} contains an invalid value`);
       assert.ok(html.includes('role="tabpanel"'), `${page}/${tab} is missing its panel`);
       rendered++;
     }
   }
 }
+
+const incidents = load('incidents');
+const ik = call(incidents, 'extra.incidentKpis(extra.filteredIncidents())');
+assert.equal(ik.count, 18000);
+assert.ok(Math.abs(ik.loss - incidents.snapshot.summary.financial_loss_usd.total) < .001);
+assert.ok(Math.abs(ik.breached / ik.measured - incidents.snapshot.summary.sla_breach_rate) < 1e-12);
+assert.equal(ik.mttr, incidents.snapshot.summary.mttr_minutes.median);
+call(incidents, 'state.incidentYear="2025";state.severity="Critical";state.department="Finance";');
+const expectedIncidents = incidents.snapshot.rows.filter(r=>r[1].startsWith('2025')&&r[3]==='Critical'&&r[4]==='Finance');
+assert.equal(call(incidents, 'extra.filteredIncidents().length'), expectedIncidents.length);
+assert.equal(captureExport(incidents).content.split('\r\n').length, expectedIncidents.length + 1);
+call(incidents, 'state.attack="Nonexistent"');
+assert.ok(call(incidents, 'extra.view("incidents")').includes('No matching incidents'));
+
+const jobs = load('jobs');
+assert.equal(jobs.snapshot.summary[0].live_in_scope_latest_day, 833);
+assert.ok(call(jobs, 'extra.view("jobs")').includes('2026-10-30'));
+call(jobs, 'state.role="Data Analyst";state.tab="skills";');
+const jobExport=captureExport(jobs);
+assert.ok(jobExport.content.includes('"Data Analyst"'));
+assert.ok(!jobExport.content.includes('"AI Engineer"'));
+call(jobs, 'state.tab="salaries";state.seniority="junior";');
+assert.ok(!/NaN|undefined/.test(call(jobs, 'extra.view("jobs")')));
+
+const airline = load('airline');
+assert.equal(airline.snapshot.airlines.reduce((n,r)=>n+r.flights,0),5819079);
+call(airline, 'state.carrier="Delta Air Lines";');
+assert.ok(call(airline, 'extra.view("airline")').includes('875,881'));
+const nationalExport=call(airline, 'state.tab="geography";');
+assert.ok(captureExport(airline).filename.includes('national'));
+
+const soc=load('soc');
+assert.equal(soc.snapshot.cases.length,3);
+for (const result of soc.snapshot.cases) assert.ok(result.recommendations.every(r=>r.requires_approval));
+assert.equal(JSON.parse(captureExport(soc).content).status, 'awaiting_analyst_review');
+assert.ok(JSON.parse(captureExport(soc).content).browser_demo.review_scope.includes('no operational actions'));
 console.log(`Passed source totals, combined filters, RFM coverage, 99 fraud thresholds, six verifier exports and ${rendered} rendered dashboard views.`);
