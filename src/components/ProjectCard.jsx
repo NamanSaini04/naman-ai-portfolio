@@ -115,8 +115,8 @@ export default function ProjectCard({ project }) {
           </a>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             {caseStudy?.dashboard && (
-              <a href={caseStudy.dashboard} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-slate-200 hover:text-cyan-300" aria-label={'Open dashboard: ' + project.title}>
-                View dashboard <span aria-hidden="true">↗</span>
+              <a href={caseStudy.dashboard} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-slate-200 hover:text-cyan-300" aria-label={'Open live dashboard: ' + project.title}>
+                Live dashboard <span aria-hidden="true">↗</span>
               </a>
             )}
             <a href={project.github} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-slate-400 hover:text-cyan-300" aria-label={'Open source code: ' + project.title}>
