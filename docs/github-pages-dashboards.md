@@ -24,6 +24,8 @@ JavaScript, a portrait and versioned JSON snapshots. Links and data paths are
 relative, so both a repository subpath and a dedicated domain work. The site
 requires JavaScript. Fonts fall back to system fonts if Google Fonts is blocked.
 
+Entry HTML uses a release query on shared JavaScript and CSS URLs so returning visitors load the expanded collection rather than a previous browser-cached script. Update that release value when changing shared assets.
+
 No API secrets, LLM calls, Python server or live transaction scoring are needed.
 The existing project repositories retain their complete original applications.
 
