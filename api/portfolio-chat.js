@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { runPortfolioAgent } from '../server/portfolioAgent.js'
+import { normalizeCvSelection } from '../src/data/cvCatalog.js'
 
 // Best-effort burst control per warm Function instance. Gateway account budgets
 // remain the control for total model spending across all Function instances.
@@ -12,7 +13,11 @@ export function validateChatInput(body) {
   const history = body.history || []
   if (!Array.isArray(history) || history.length > 8 || history.some(message => !message || !['user', 'assistant'].includes(message.role) || typeof message.content !== 'string' || message.content.length > 1400)) throw new Error('Invalid conversation history')
   const pathname = typeof body.pathname === 'string' && /^\/[a-z0-9/#_-]*$/i.test(body.pathname) && body.pathname.length <= 140 ? body.pathname : '/'
-  return { question: body.question.trim(), history: history.map(({ role, content }) => ({ role, content })), pathname }
+  const rawSelection = body.cvSelection ?? {}
+  if (typeof rawSelection !== 'object' || Array.isArray(rawSelection) || Object.keys(rawSelection).some(key => !['country', 'role'].includes(key)) || Object.values(rawSelection).some(value => typeof value !== 'string' || value.length > 40)) throw new Error('Invalid CV selection')
+  const cvSelection = normalizeCvSelection(rawSelection)
+  if ((rawSelection.country && !cvSelection.country) || (rawSelection.role && !cvSelection.role)) throw new Error('Unknown CV selection')
+  return { question: body.question.trim(), history: history.map(({ role, content }) => ({ role, content })), pathname, cvSelection }
 }
 
 export default async function handler(req, res) {

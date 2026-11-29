@@ -1,7 +1,8 @@
 import { projects, githubUrl } from '../data/portfolio.js'
 import { caseStudies } from '../data/caseStudies.js'
 import { certifications, contact, education, experience, skillGroups } from '../data/profile.js'
-import { cvPdfUrl, showCV } from '../data/siteConfig.js'
+import { showCV } from '../data/siteConfig.js'
+import { getCvSharePath, getCvVariant } from '../data/cvCatalog.js'
 
 export const starterQuestions = [
   'What are Naman’s strongest projects?',
@@ -104,7 +105,7 @@ function servicesAnswer(contactLinks) {
   return { title: 'AI and data services', paragraphs: ['Naman offers small, scoped projects in AI workflow automation, analytics and dashboards, and Python/SQL data pipelines. Examples include document search and report-drafting prototypes with source checks and human review, Power BI or Excel reporting, and repeatable ingestion and cleanup workflows.', 'Contact Naman with your goal and a sample of your data to discuss scope and terms.'], links: [{ label: 'Explore services', href: '/services' }, ...contactLinks], suggestions: ['Show me related projects', 'How can I contact him?'] }
 }
 
-export function getPortfolioAnswer(question, context = {}, pathname = '/') {
+export function getPortfolioAnswer(question, context = {}, pathname = '/', cvSelection = {}) {
   const query = question.trim().slice(0, 400)
   const normalized = normalize(query)
   const matches = findProjects(query)
@@ -134,7 +135,14 @@ export function getPortfolioAnswer(question, context = {}, pathname = '/') {
     return { title: 'Get in touch', paragraphs: [`You can email Naman at ${contact.email}, or connect through LinkedIn. For a project enquiry, share your goal, your data and what you would like to improve.`], links: contactLinks }
   }
   if (/\b(cv|resume|curriculum)\b/.test(normalized)) {
-    return { title: 'Naman’s CV', paragraphs: [showCV ? 'You can open or download the CV published on this website below.' : 'Contact Naman for his latest CV.'], links: showCV ? [{ label: 'Open CV PDF', href: cvPdfUrl }, ...contactLinks] : contactLinks }
+    const country = /\b(germany|german|deutschland)\b/.test(normalized) ? 'de' : /\b(uae|emirates|dubai|abu dhabi)\b/.test(normalized) ? 'ae' : cvSelection.country
+    const role = /\bdata (engineer|engineering)\b/.test(normalized) ? 'data-engineer' : /\bdata (analyst|analytics)\b/.test(normalized) ? 'data-analyst' : /\b(ai|ml|machine learning)\b/.test(normalized) ? 'ai-engineer' : cvSelection.role
+    const cv = getCvVariant({ country, role })
+    return {
+      title: 'Naman’s CV',
+      paragraphs: [!showCV ? 'Contact Naman for his latest CV.' : cv ? `Here is Naman’s ${cv.countryLabel} CV for ${cv.roleLabel} roles.` : 'Choose Germany or UAE and a role in the CV section to view or download the matching CV.'],
+      links: showCV ? [...(cv ? [{ label: `${cv.countryLabel} · ${cv.roleLabel} CV`, href: cv.url }] : []), { label: cv ? 'View selected CV section' : 'Choose a CV', href: getCvSharePath({ country, role }) }, ...contactLinks] : contactLinks,
+    }
   }
   if (explicit.length === 1 || (explicit.length > 1 && explicit[0].score >= explicit[1].score * 1.5)) {
     return projectAnswer(explicit[0].project, query)

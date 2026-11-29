@@ -1,9 +1,11 @@
-import { showCV, cvFileName, cvPdfUrl } from '../data/siteConfig'
+import { showCV } from '../data/siteConfig'
+import { useCvSelection } from './CvSelection.jsx'
 import { motion, useReducedMotion } from 'motion/react'
 import ArrowIcon from './ArrowIcon'
 import { portraitSrc } from '../data/profilePortrait'
 
 export default function HeroIntro({ primaryLink, secondaryLink }) {
+  const { cv } = useCvSelection()
   const reduceMotion = useReducedMotion()
   const entrance = {
     rest: { opacity: 0.75, y: 12 },
@@ -33,7 +35,7 @@ export default function HeroIntro({ primaryLink, secondaryLink }) {
       <motion.div variants={entrance} className="mt-8 flex flex-wrap gap-3">
         <a href="#projects" className={primaryLink}>Explore my work <ArrowIcon /></a>
         <a href="#contact" className={secondaryLink}>Get in touch</a>
-        {showCV && <a href={cvPdfUrl} download={cvFileName} className="inline-flex min-h-12 items-center justify-center rounded-full border border-cyan-300/30 px-5 py-3 text-sm font-medium text-cyan-200 transition-colors hover:bg-cyan-300/10">Download CV</a>}
+        {showCV && <a href={cv ? cv.url : '#cv'} download={cv ? cv.downloadName : undefined} className="inline-flex min-h-12 items-center justify-center rounded-full border border-cyan-300/30 px-5 py-3 text-sm font-medium text-cyan-200 transition-colors hover:bg-cyan-300/10">{cv ? 'Download CV' : 'Choose CV'}</a>}
       </motion.div>
     </motion.div>
   )
