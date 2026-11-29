@@ -1,8 +1,8 @@
 import { projects, githubUrl } from '../data/portfolio.js'
 import { caseStudies } from '../data/caseStudies.js'
 import { certifications, contact, education, experience, skillGroups } from '../data/profile.js'
-import { showCV } from '../data/siteConfig.js'
-import { getCvSharePath, getCvVariant } from '../data/cvCatalog.js'
+import { cvPdfUrl, showCV } from '../data/siteConfig.js'
+import { cvVariants, defaultCvRole, getCvVariant } from '../data/cvCatalog.js'
 
 export const starterQuestions = [
   'What are Naman’s strongest projects?',
@@ -136,12 +136,14 @@ export function getPortfolioAnswer(question, context = {}, pathname = '/', cvSel
   }
   if (/\b(cv|resume|curriculum)\b/.test(normalized)) {
     const country = /\b(germany|german|deutschland)\b/.test(normalized) ? 'de' : /\b(uae|emirates|dubai|abu dhabi)\b/.test(normalized) ? 'ae' : cvSelection.country
-    const role = /\bdata (engineer|engineering)\b/.test(normalized) ? 'data-engineer' : /\bdata (analyst|analytics)\b/.test(normalized) ? 'data-analyst' : /\b(ai|ml|machine learning)\b/.test(normalized) ? 'ai-engineer' : cvSelection.role
+    const role = /\bdata (engineer|engineering)\b/.test(normalized) ? 'data-engineer' : /\bdata (analyst|analytics)\b/.test(normalized) ? 'data-analyst' : /\b(ai|ml|machine learning)\b/.test(normalized) ? 'ai-engineer' : cvSelection.role || defaultCvRole
     const cv = getCvVariant({ country, role })
+    const alternatives = !cv && role !== defaultCvRole ? cvVariants.filter(variant => variant.role === role) : []
+    const cvLinks = cv ? [{ label: `${cv.countryLabel} · ${cv.roleLabel} CV`, href: cv.url }] : alternatives.length ? alternatives.map(variant => ({ label: `${variant.countryLabel} · ${variant.roleLabel} CV`, href: variant.url })) : [{ label: 'Open CV PDF', href: cvPdfUrl }]
     return {
       title: 'Naman’s CV',
-      paragraphs: [!showCV ? 'Contact Naman for his latest CV.' : cv ? `Here is Naman’s ${cv.countryLabel} CV for ${cv.roleLabel} roles.` : 'Choose Germany or UAE and a role in the CV section to view or download the matching CV.'],
-      links: showCV ? [...(cv ? [{ label: `${cv.countryLabel} · ${cv.roleLabel} CV`, href: cv.url }] : []), { label: cv ? 'View selected CV section' : 'Choose a CV', href: getCvSharePath({ country, role }) }, ...contactLinks] : contactLinks,
+      paragraphs: [!showCV ? 'Contact Naman for his latest CV.' : cv ? `Here is Naman’s ${cv.countryLabel} CV for ${cv.roleLabel} roles.` : alternatives.length ? `Here are Naman’s ${alternatives[0].roleLabel} CVs for Germany and the UAE.` : 'You can view or download Naman’s AI/ML engineering CV. The website automatically opens the Germany version for visitors detected in Germany and the UAE version for other locations.'],
+      links: showCV ? [...cvLinks, { label: 'CV section', href: '/#cv' }, ...contactLinks] : contactLinks,
     }
   }
   if (explicit.length === 1 || (explicit.length > 1 && explicit[0].score >= explicit[1].score * 1.5)) {

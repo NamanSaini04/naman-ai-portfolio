@@ -1,22 +1,19 @@
 import { createHash } from 'node:crypto'
 import { runPortfolioAgent } from '../server/portfolioAgent.js'
-import { normalizeCvSelection } from '../src/data/cvCatalog.js'
+import { getAutomaticCvSelection } from '../src/data/cvCatalog.js'
 
 // Best-effort burst control per warm Function instance. Gateway account budgets
 // remain the control for total model spending across all Function instances.
 const requests = new Map()
 const windowMs = 60_000
 
-export function validateChatInput(body) {
+export function validateChatInput(body, countryCode) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Invalid request')
   if (typeof body.question !== 'string' || !body.question.trim() || body.question.length > 600) throw new Error('Use a question of at most 600 characters')
   const history = body.history || []
   if (!Array.isArray(history) || history.length > 8 || history.some(message => !message || !['user', 'assistant'].includes(message.role) || typeof message.content !== 'string' || message.content.length > 1400)) throw new Error('Invalid conversation history')
   const pathname = typeof body.pathname === 'string' && /^\/[a-z0-9/#_-]*$/i.test(body.pathname) && body.pathname.length <= 140 ? body.pathname : '/'
-  const rawSelection = body.cvSelection ?? {}
-  if (typeof rawSelection !== 'object' || Array.isArray(rawSelection) || Object.keys(rawSelection).some(key => !['country', 'role'].includes(key)) || Object.values(rawSelection).some(value => typeof value !== 'string' || value.length > 40)) throw new Error('Invalid CV selection')
-  const cvSelection = normalizeCvSelection(rawSelection)
-  if ((rawSelection.country && !cvSelection.country) || (rawSelection.role && !cvSelection.role)) throw new Error('Unknown CV selection')
+  const cvSelection = getAutomaticCvSelection(countryCode)
   return { question: body.question.trim(), history: history.map(({ role, content }) => ({ role, content })), pathname, cvSelection }
 }
 
@@ -38,7 +35,7 @@ export default async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body
     if (JSON.stringify(body).length > 16_000) throw new Error('Request is too large')
-    input = validateChatInput(body)
+    input = validateChatInput(body, req.headers['x-vercel-ip-country'])
   } catch {
     return res.status(400).json({ error: 'Please use a question of at most 600 characters and a short conversation history.' })
   }

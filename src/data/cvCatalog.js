@@ -42,36 +42,17 @@ export function normalizeCvSelection(selection = {}) {
   return { country, role }
 }
 
-// Explicit link parameters always take priority, including invalid or partial ones.
-export function resolveCvSelection(search = '', savedSelection = {}) {
-  const params = new URLSearchParams(search)
-  return normalizeCvSelection(params.has('country') || params.has('role')
-    ? { country: params.get('country'), role: params.get('role') }
-    : savedSelection)
-}
-
 export function getCvVariant(selection = {}) {
   const { country, role } = normalizeCvSelection(selection)
   return cvVariants.find(variant => variant.country === country && variant.role === role) || null
 }
 
-export function getCvRoles(country) {
-  return cvRoles.filter(role => cvVariants.some(variant => variant.country === country && variant.role === role.id))
-}
+export const defaultCvRole = 'ai-engineer'
 
-export function getCvShareUrl(selection) {
-  const cv = getCvVariant(selection)
-  if (!cv) return ''
-  const url = new URL('https://naman-saini.com/')
-  url.searchParams.set('country', cv.country)
-  url.searchParams.set('role', cv.role)
-  url.hash = 'cv'
-  return url.href
-}
-
-export function getCvSharePath(selection) {
-  const shareUrl = getCvShareUrl(selection)
-  if (!shareUrl) return '/#cv'
-  const url = new URL(shareUrl)
-  return `${url.pathname}${url.search}${url.hash}`
+// Vercel supplies the IP-derived ISO country code. Other/unknown countries use UAE.
+export function getAutomaticCvSelection(countryCode) {
+  return {
+    country: typeof countryCode === 'string' && countryCode.trim().toUpperCase() === 'DE' ? 'de' : 'ae',
+    role: defaultCvRole,
+  }
 }

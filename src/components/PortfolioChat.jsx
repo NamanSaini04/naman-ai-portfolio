@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { getPortfolioAnswer, starterQuestions } from '../lib/portfolioAssistant.js'
-import { useCvSelection } from './CvSelection.jsx'
 import './PortfolioChat.css'
 
 const welcome = {
@@ -19,7 +18,6 @@ function ChatIcon() {
 }
 
 export default function PortfolioChat() {
-  const { selection } = useCvSelection()
   const [open, setOpen] = useState(false)
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState([welcome])
@@ -69,7 +67,7 @@ export default function PortfolioChat() {
       const response = await fetch('/api/portfolio-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: text, history, pathname: window.location.pathname, cvSelection: selection }),
+        body: JSON.stringify({ question: text, history, pathname: window.location.pathname }),
         signal: request.signal,
       })
       const answer = await response.json()
@@ -79,7 +77,7 @@ export default function PortfolioChat() {
       setMessages(previous => [...previous, { role: 'assistant', ...answer }])
     } catch {
       if (request.signal.aborted || activeRequest.current !== request) return
-      const answer = getPortfolioAnswer(text, context.current, window.location.pathname, selection)
+      const answer = getPortfolioAnswer(text, context.current, window.location.pathname)
       context.current = answer.context || {}
       setMessages(previous => [...previous, { role: 'assistant', ...answer, mode: 'search', notice: 'AI answers are temporarily unavailable. These are matching portfolio sources.', suggestions: answer.suggestions || starterQuestions.slice(0, 3) }])
     } finally {

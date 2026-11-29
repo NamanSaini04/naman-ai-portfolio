@@ -2,8 +2,8 @@ import { projects, githubUrl } from '../src/data/portfolio.js'
 import { caseStudies } from '../src/data/caseStudies.js'
 import { certifications, contact, education, experience, skillGroups } from '../src/data/profile.js'
 import { services } from '../src/data/services.js'
-import { showCV } from '../src/data/siteConfig.js'
-import { cvVariants, getCvSharePath, getCvVariant } from '../src/data/cvCatalog.js'
+import { cvPdfUrl, showCV } from '../src/data/siteConfig.js'
+import { cvVariants, getCvVariant } from '../src/data/cvCatalog.js'
 
 const projectIds = projects.map(project => project.id)
 const profileSections = ['summary', 'skills', 'education', 'experience', 'certifications', 'contact', 'cv', 'services']
@@ -71,14 +71,13 @@ export function executePortfolioTool(name, args, { cvSelection = {} } = {}) {
       experience,
       certifications,
       contact: { ...contact, github: githubUrl },
-      cv: { published: showCV, selected: showCV && cv ? availableCvs.find(variant => variant.id === cv.id) : null, available: availableCvs, selectionUrl: getCvSharePath(cvSelection), guidance: 'Use the visitor’s selected CV unless they explicitly request a different country or role. If no complete selection is available, ask them to choose a country and role.' },
+      cv: { published: showCV, selected: showCV && cv ? availableCvs.find(variant => variant.id === cv.id) : null, available: availableCvs, sectionUrl: '/#cv', guidance: 'The website automatically serves the AI/ML engineering CV for the visitor’s IP-derived country, using UAE outside Germany. Use that CV unless the visitor explicitly requests a different country or role. There are no country or role selectors.' },
       services,
     }
     const anchors = { summary: 'about', skills: 'skills', education: 'education', experience: 'experience', certifications: 'certifications', contact: 'contact', cv: 'cv' }
     const sources = [{ id: `profile:${args.section}`, label: args.section === 'summary' ? 'About Naman' : `Naman’s ${args.section}`, href: args.section === 'services' ? '/services' : `/#${anchors[args.section]}` }]
     if (args.section === 'cv' && showCV) {
-      sources[0].href = getCvSharePath(cvSelection)
-      if (cv) sources.push({ id: 'cv:pdf', label: `${cv.countryLabel} · ${cv.roleLabel} CV`, href: cv.url })
+      sources.push({ id: 'cv:pdf', label: cv ? `${cv.countryLabel} · ${cv.roleLabel} CV` : 'Open CV PDF', href: cv ? cv.url : cvPdfUrl })
       sources.push(...availableCvs.map(variant => ({ id: `cv:${variant.id}`, label: `${variant.country} · ${variant.role} CV`, href: variant.url })))
     }
     if (args.section === 'contact') sources.push({ id: 'contact:email', label: 'Email Naman', href: `mailto:${contact.email}` }, { id: 'contact:linkedin', label: 'LinkedIn', href: contact.linkedin }, { id: 'contact:github', label: 'GitHub', href: githubUrl })
@@ -105,7 +104,7 @@ export async function runPortfolioAgent({ question, history = [], pathname = '/'
   if (!apiKey) throw Object.assign(new Error('AI authentication is unavailable'), { status: 503, code: 'ai_auth_required' })
   const messages = [
     { role: 'system', content: systemPrompt },
-    { role: 'system', content: `The visitor is currently viewing this portfolio path: ${pathname}. Available project IDs: ${projectIds.join(', ')}. Selected CV: ${getCvVariant(cvSelection)?.id || 'none'}. For CV questions, use read_profile with section cv and use the selected country and role unless the visitor explicitly requests another combination. When no CV is selected, ask for a country and role and link to the CV section.` },
+    { role: 'system', content: `The visitor is currently viewing this portfolio path: ${pathname}. Available project IDs: ${projectIds.join(', ')}. Selected CV: ${getCvVariant(cvSelection)?.id || 'automatic'}. For CV questions, use read_profile with section cv and use the automatically matched AI/ML Engineer CV unless the visitor explicitly requests another country or role. The website has no CV selectors. IP-derived country is approximate and does not identify the visitor’s nationality or employer.` },
     ...history,
     { role: 'user', content: question },
   ]
