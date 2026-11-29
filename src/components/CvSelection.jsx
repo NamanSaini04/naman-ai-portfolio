@@ -20,6 +20,12 @@ export function CvSelectionProvider({ children }) {
   useEffect(() => { saveSelection(selection) }, [selection])
 
   useEffect(() => {
+    if (window.location.hash !== '#cv') return
+    const frame = window.requestAnimationFrame(() => document.getElementById('cv')?.scrollIntoView({ behavior: 'instant', block: 'start' }))
+    return () => window.cancelAnimationFrame(frame)
+  }, [])
+
+  useEffect(() => {
     function syncFromUrl() { setSelection(readSelection()) }
     window.addEventListener('popstate', syncFromUrl)
     return () => window.removeEventListener('popstate', syncFromUrl)
