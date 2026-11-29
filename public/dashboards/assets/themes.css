@@ -153,37 +153,37 @@ body[data-page="airline"], .hub-card[data-theme="airline"] {
   --info-line: #cee1f6;
 }
 
-/* Midnight / mint / orchid: a distinct defensive investigation workspace. */
+/* Indigo / coral: a light defensive investigation workspace. */
 body[data-page="soc"], .hub-card[data-theme="soc"] {
-  color-scheme: dark;
-  --accent: #6ee7cd;
-  --secondary: #e5a5f3;
-  --chart-3: #91b6ff;
-  --ink: #eef6ff;
-  --muted: #b4c5db;
-  --line: #304660;
-  --soft: #173d44;
-  --canvas: #0b1526;
-  --surface: #14253c;
-  --surface-alt: #1a304b;
-  --header: #102035;
-  --sidebar: #101e32;
-  --wash: #153b48;
-  --track: #29445d;
-  --input-border: #3c5675;
-  --on-accent: #092b27;
-  --info-bg: #17353e;
-  --info-ink: #bdeee1;
-  --info-line: #2d5860;
-  --success-bg: #173c34;
-  --success-ink: #91e5bd;
-  --success-line: #315d4c;
-  --warning-bg: #3a3023;
-  --warning-ink: #f6dba4;
-  --warning-line: #6c5638;
-  --danger: #f19ca9;
-  --danger-bg: #402b3a;
-  --danger-line: #684251;
+  color-scheme: light;
+  --accent: #4345a9;
+  --secondary: #b64d39;
+  --chart-3: #1f7c80;
+  --ink: #292c51;
+  --muted: #68677e;
+  --line: #dfdff0;
+  --soft: #eaeaff;
+  --canvas: #f6f6ff;
+  --surface: #ffffff;
+  --surface-alt: #f0f0fd;
+  --header: #fbfbff;
+  --sidebar: #f7f7ff;
+  --wash: #e0e0ff;
+  --track: #e8e8f7;
+  --input-border: #c9c9e5;
+  --on-accent: #ffffff;
+  --info-bg: #ededff;
+  --info-ink: #4f5088;
+  --info-line: #d8d8f5;
+  --success-bg: #e7f5ee;
+  --success-ink: #126b4e;
+  --success-line: #c7e5d5;
+  --warning-bg: #fff5e7;
+  --warning-ink: #805015;
+  --warning-line: #eed8b2;
+  --danger: #b13e55;
+  --danger-bg: #fff0f2;
+  --danger-line: #efcfd6;
 }
 
 /* Amber / slate blue: a warm editorial identity for hiring intelligence. */
