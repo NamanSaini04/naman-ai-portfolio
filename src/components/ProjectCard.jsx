@@ -63,7 +63,6 @@ export default function ProjectCard({ project }) {
   const reduceMotion = useReducedMotion()
   const cover = covers[project.id]
   const caseStudy = caseStudies[project.id]
-  const projectNumber = { 'incident-postmortem': '01', 'network-intrusion-detection': '02', 'fraud-detection': '03', 'ecommerce-sales': '04', 'incident-analytics': '05', 'airline-delay': '06', 'soc-copilot': '07', 'job-market': '08' }[project.id]
   const isInProgress = project.status.startsWith('In Progress')
   const status = isInProgress ? 'In progress' : project.id === 'soc-copilot' ? 'Working demo' : project.status
 
@@ -94,7 +93,7 @@ export default function ProjectCard({ project }) {
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-cyan-300">{project.category}</p>
         <h3 id={project.id + '-title'} className="mt-2 text-[1.35rem] font-semibold leading-snug tracking-tight text-slate-100 sm:text-[1.55rem]">
-          <a href={caseStudy?.dashboard || '/projects/' + project.id} className="hover:text-cyan-200">{projectNumber && <span className="mr-2 text-sm font-medium tabular-nums text-cyan-300">{projectNumber}</span>}{project.title}</a>
+          <a href={caseStudy?.dashboard || '/projects/' + project.id} className="hover:text-cyan-200">{project.title}</a>
         </h3>
 
         <ul aria-label={project.title + ' key technologies'} className="mt-3 flex flex-wrap gap-1.5">
