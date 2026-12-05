@@ -22,6 +22,8 @@ test('case tools enforce selection, preserve synthetic uncertainty and cannot ex
   assert.ok(selected.sources.some(row=>row.id==='CASE:INC-002'))
   assert.ok(selected.evidence.every(row=>row.evidence_id.includes('ALT-002')))
   assert.match(selected.scope,/not a calibrated probability/)
+  assert.match(selected.sources[0].text,/All indicators are fictional demo values/)
+  assert.match(selected.sources[0].text,/has executed no blocking/)
   assert.ok((await executeSocTool('read_selected_case',{incidentId:'INC-001'},{incidentId:'INC-002'})).error)
   assert.ok((await executeSocTool('isolate_host',{}, {incidentId:'INC-002'})).error)
   const guidance=await executeSocTool('search_playbooks',{query:'containment revoke sessions'},{incidentId:'INC-001'})
