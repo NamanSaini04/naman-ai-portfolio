@@ -28,7 +28,7 @@ export function createSocHandler({run=runSocAnalyst,now=Date.now,credential=()=>
     entry.count++;clients.set(key,entry);hourRequests++;active++
     const apiKey=credential()||req.headers['x-vercel-oidc-token']||process.env.VERCEL_OIDC_TOKEN
     try{return res.status(200).json(await run(input,{apiKey,model:model(),signal:AbortSignal.timeout(75000)}))}
-    catch(error){console.warn('SOC analyst request failed',{code:error.code||'ai_unavailable',status:error.status,providerCode:error.providerCode});return res.status(error.code==='rate_limited'?429:503).json({error:'AI analysis is temporarily unavailable. Your saved investigation and evidence remain available.',code:error.code||'ai_unavailable'})}
+    catch(error){console.warn('SOC analyst request failed',{code:error.code||'ai_unavailable',status:error.status,providerCode:error.providerCode,reason:error.reason});return res.status(error.code==='rate_limited'?429:503).json({error:'AI analysis is temporarily unavailable. Your saved investigation and evidence remain available.',code:error.code||'ai_unavailable'})}
     finally{active--}
   }
 }

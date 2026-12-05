@@ -78,7 +78,7 @@ export async function runSocAnalyst(input,{apiKey,model='openai/gpt-6.2-sol',fal
   const {incidentId,question,history=[]}=validateSocInput(input)
   const messages=[{role:'developer',content:instructions+`\nSelected case: ${incidentId}.`},...history,{role:'user',content:question}]
   const sources=new Map(),checks=[]
-  let totalCalls=0,readCase=false,usedModel=model,requestModel=model,fallbackUsed=false
+  let totalCalls=0,readCase=false,usedModel=model,requestModel=model,fallbackUsed=false,repaired=false
   for(let step=0;step<4;step++) {
     const allowTools=step<3&&totalCalls<6
     const response=await fetchImpl('https://ai-gateway.vercel.sh/v1/responses',{
@@ -113,10 +113,22 @@ export async function runSocAnalyst(input,{apiKey,model='openai/gpt-6.2-sol',fal
       continue
     }
     const text=output.filter(row=>row.type==='message').flatMap(row=>row.content||[]).filter(row=>row.type==='output_text').map(row=>row.text).join('')
-    const answer=JSON.parse(text)
-    if(!readCase||!Array.isArray(answer.findings)||!answer.findings.length||answer.findings.length>6)throw new Error('Answer lacks case evidence')
-    for(const finding of answer.findings){if(!kinds.includes(finding.kind)||typeof finding.text!=='string'||!finding.text.trim()||finding.text.length>1400||!Array.isArray(finding.sourceIds)||!finding.sourceIds.length||finding.sourceIds.length>4||finding.sourceIds.some(id=>!sources.has(id)))throw new Error('Answer contains unsupported citations')}
-    for(const finding of answer.findings){if(finding.kind==='recommendation'&&!finding.sourceIds.some(id=>id.startsWith('PB:')))throw new Error('Recommendation lacks playbook guidance');if(finding.kind==='observation'&&finding.sourceIds.some(id=>id.startsWith('CISA:')))throw new Error('Public context cannot be case evidence')}
+    let answer
+    try {
+      answer=JSON.parse(text)
+      if(!readCase||!Array.isArray(answer.findings)||!answer.findings.length||answer.findings.length>6)throw new Error('Answer lacks case evidence')
+      for(const finding of answer.findings){if(!kinds.includes(finding.kind)||typeof finding.text!=='string'||!finding.text.trim()||finding.text.length>1400||!Array.isArray(finding.sourceIds)||!finding.sourceIds.length||finding.sourceIds.length>4||finding.sourceIds.some(id=>!sources.has(id)))throw new Error('Answer contains unsupported citations')}
+      for(const finding of answer.findings){if(finding.kind==='recommendation'&&!finding.sourceIds.some(id=>id.startsWith('PB:')))throw new Error('Recommendation lacks playbook guidance');if(finding.kind==='observation'&&finding.sourceIds.some(id=>id.startsWith('CISA:')))throw new Error('Public context cannot be case evidence')}
+    }catch(error){
+      const reasons={'Answer lacks case evidence':'case_not_read','Answer contains unsupported citations':'invalid_citations','Recommendation lacks playbook guidance':'missing_playbook','Public context cannot be case evidence':'context_confusion'}
+      const reason=reasons[error.message]||'invalid_json'
+      if(!repaired&&step<3){
+        repaired=true
+        messages.push(...output,{role:'developer',content:`The application rejected that answer (${reason}). Correct it using only source IDs already returned in this request: ${JSON.stringify([...sources.keys()])}. Each recommendation must cite a retrieved PB source. If case evidence or playbook guidance is missing, use read_selected_case or search_playbooks before answering. CISA belongs only in public context. Return the required JSON schema without inventing source IDs.`})
+        continue
+      }
+      throw Object.assign(new Error('AI answer failed source validation'),{code:'ai_answer_invalid',reason})
+    }
     const cited=[...new Set(answer.findings.flatMap(row=>row.sourceIds))]
     return {incidentId,model:usedModel,routing:{requestedModel:model,selectedModel:requestModel,fallbackUsed},generatedAt:new Date().toISOString(),scope:'Synthetic case analysis; recommendations require human review. No operational actions are executed.',findings:answer.findings.map(({kind,text,sourceIds})=>({kind,text,sourceIds:[...new Set(sourceIds)]})),sources:cited.map(id=>sources.get(id)),checks,followUps:(Array.isArray(answer.followUps)?answer.followUps:[]).filter(value=>typeof value==='string'&&value.length<=160).slice(0,3)}
   }
