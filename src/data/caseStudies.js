@@ -127,7 +127,8 @@ export const caseStudies = {
     method: [
       'Implemented a typed investigation workflow with alert triage, evidence correlation, provisional ATT&CK mapping and a complete agent trace.',
       'Integrated cited TF-IDF playbook retrieval and least-privilege, read-only MCP tools using synthetic incident fixtures.',
-      'Built a Streamlit analyst interface, FastAPI endpoints, human approval gates, incident JSON/PDF exports and a small evaluation harness.'
+      'Built a Streamlit analyst interface, FastAPI endpoints, human approval gates, incident JSON/PDF exports and a small evaluation harness.',
+      'Extended the public portfolio dashboard with an LLM analyst that reads the selected synthetic case, retrieves playbook guidance, optionally checks CISA and returns source-validated explanations for review.'
     ],
     metrics: [
       { value: '3', label: 'Labelled evaluation cases', note: 'Small functional sample' },

@@ -168,7 +168,7 @@ a redirect to the Vercel portfolio. No production DNS records were changed.
 
 The SOC dashboard has a separate AI analyst tab backed by
 `POST https://naman-saini.com/api/soc-analyst`. It calls `openai/gpt-6.2-sol`
-through the existing AI Gateway connection using the Responses API.
+through the existing AI Gateway connection using the Responses API. If the primary model has no eligible provider, it falls back once to the already working `openai/gpt-4.1-mini`, before any tool exchange. Account verification, budget and rate-limit errors never trigger that fallback. Model-specific reasoning fields are omitted for GPT-4.1 mini; the UI and exported JSON report the actual model and route.
 `SOC_ANALYST_MODEL` can override the server model; the browser cannot choose it.
 The existing portfolio assistant is unchanged.
 
@@ -180,7 +180,8 @@ review notes or execute operational actions. CISA results retain source dates
 and stale status and do not establish applicability to a synthetic incident.
 
 Each generated finding carries source IDs. The server rejects unknown IDs and
-answers that have not read the case; this verifies source identity, not semantic
+answers that have not read the case, permitting one correction attempt within
+the existing four-response budget; this verifies source identity, not semantic
 entailment or model accuracy. The UI separates observations, hypotheses, gaps,
 proposed recommendations and public context, and exposes source excerpts.
 Conversations are held in tab memory per case, with optional JSON export. A
@@ -196,9 +197,26 @@ are returned to visitors. A model/source failure never becomes a canned AI
 answer or changes the saved reports. `npm run test:soc` covers retrieval, source
 validation, context boundaries, errors, CORS, limits and conversation isolation.
 
-The initial production model check on 5 December 2026 returned Vercel’s
-`customer_verification_required` for both SOC and the existing portfolio
-assistant. The UI and deterministic contract tests pass; real-model answer
-quality remains unverified until the account owner completes Gateway payment
-method verification. The SOC UI identifies this as awaiting activation, rather
-than displaying a simulated answer.
+Production checks completed on 5 December 2026 after account verification.
+The existing portfolio assistant and SOC analyst returned live model responses.
+GPT-6.2 Sol currently returns `no_providers_available` on this account, so the
+verified route uses GPT-4.1 mini; responses and exports identify that model.
+
+Playbook sections are retrieved for the selected case before generation, and
+the first model tool call is constrained to reading that case. Further CISA or
+playbook lookups remain model-selected. Recommendations must cite retrieved
+playbook IDs. The application permits one source-format correction within its
+four-response budget and otherwise returns an error, never an uncited answer.
+Fictional fixture domains/IPs must not be presented as confirmed malicious
+indicators, and operational recommendations remain conditional on validation
+and analyst authorization.
+
+Live smoke checks covered the three bundled cases: authentication evidence
+versus an unconfirmed compromise, phishing click-telemetry gaps and conditional
+containment, and a CISA CVE-2021-44228 lookup kept separate from the endpoint
+case. Source IDs resolved to returned excerpts, the CISA excerpt retained its
+catalog/check dates, per-case browser conversations remained isolated, and the
+JSON export retained the selected case, answer, sources and actual model route.
+These three examples are functional checks, not a detection-accuracy or
+production-readiness evaluation. Citation validation verifies source identity,
+not that every generated statement follows from its cited source.
