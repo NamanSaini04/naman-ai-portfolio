@@ -55,7 +55,9 @@ test('Responses tool loop passes reasoning and outputs forward, validates citati
   assert.ok(requests[1].body.input.some(row=>row.type==='reasoning'))
   assert.equal(requests[1].body.input.filter(row=>row.type==='function_call_output').length,2)
   assert.deepEqual(result.sources.map(row=>row.id),finding.sourceIds)
-  assert.equal(result.checks.length,2)
+  assert.equal(result.checks.length,3)
+  assert.deepEqual(requests[0].body.tool_choice,{type:'function',name:'read_selected_case'})
+  assert.match(requests[0].body.input[1].content,/PB:INC-001:/)
   let n=0
   await assert.rejects(runSocAnalyst(input,{apiKey:'test-only',fetchImpl:async()=>json(++n===1?toolResponse:completed([{...finding,sourceIds:['EV-INVENTED']}]))}),error=>error.code==='ai_answer_invalid'&&error.reason==='invalid_citations')
 })
