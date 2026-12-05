@@ -1,3 +1,5 @@
+import { createPublicContextViews } from './context.js?v=20261205-context-1';
+
 export function createLiveDashboards(core) {
   const { state, esc, num, metrics, panel, note, field, download, csv, render } = core;
   const fetchImpl = core.fetchImpl || ((...args) => fetch(...args));
@@ -9,6 +11,8 @@ export function createLiveDashboards(core) {
   const date = value => value && Number.isFinite(new Date(value).getTime()) ? new Date(value).toLocaleString('en-GB', { timeZone:'UTC', dateStyle:'medium', timeStyle:'short' })+' UTC' : 'Not stated';
   const input = (key, label, placeholder) => `<div class="field"><label for="${key}">${esc(label)}</label><input id="${key}" data-state="${key}" type="search" value="${esc(state[key])}" placeholder="${esc(placeholder)}" maxlength="100"></div>`;
   const href = value => { try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password ? url.href : null; } catch { return null; } };
+  const context=createPublicContextViews({...core,entryFor,date,href});
+  const feeds={jobs:'jobs',airline:'notices',threats:'threats',complaints:'complaints',rates:'rates'};
   const levelNames = { 'early-career':'Early-career title', senior:'Senior / leadership title', unspecified:'Level not explicit in title' };
 
   function filteredJobs() {
@@ -27,6 +31,7 @@ export function createLiveDashboards(core) {
   }
 
   function sidebar(kind) {
+    if (!['jobs','airline'].includes(kind)) return context.sidebar(kind);
     if (kind === 'jobs') return field('liveCountry','Vacancy location',[['GB','United Kingdom'],['DE','Germany'],['AE','UAE'],['all','All locations'],['other','Other / unspecified']])
       + field('liveRole','Current vacancy role',['All data roles','AI Engineer','ML Engineer','Data Engineer','Data Analyst','Data Scientist','Analytics Engineer','BI Developer','Data Architect','Data Leadership'])
       + field('liveLevel','Level indicated by title',[['all','All levels'],['early-career','Graduate / intern / junior'],['senior','Senior / leadership'],['unspecified','Not explicit']])
@@ -84,7 +89,7 @@ export function createLiveDashboards(core) {
       const response = await fetchImpl(`https://naman-saini.com/api/live-dashboard?kind=${kind}`, { credentials:'omit', signal:AbortSignal.timeout(20_000) });
       if (!response.ok) throw new Error('Live feed unavailable');
       const data = await response.json();
-      if (data.kind !== kind || !Number.isFinite(Date.parse(data.fetchedAt)) || !Array.isArray(kind==='jobs'?data.jobs:data.notices) || (kind==='jobs'&&!Array.isArray(data.sources))) throw new Error('Invalid live data');
+      if (data.kind !== kind || !Number.isFinite(Date.parse(data.fetchedAt)) || !Array.isArray(data[feeds[kind]]) || (kind==='jobs'&&!Array.isArray(data.sources))) throw new Error('Invalid live data');
       entry.data = data;
       entry.nextAt = Date.now() + Math.max(60, Number(data.refreshAfterSeconds)||300)*1000;
     } catch {
@@ -97,7 +102,7 @@ export function createLiveDashboards(core) {
   }
 
   function activate(kind) {
-    if (state.tab !== 'live' || !['jobs','airline'].includes(kind)) { if (timer) clearInterval(timer); timer=null; return; }
+    if (state.tab !== 'live' || !Object.hasOwn(feeds,kind)) { if (timer) clearInterval(timer); timer=null; return; }
     const entry = entryFor(kind);
     if (!entry.loading && Date.now() >= entry.nextAt) void load(kind);
     if (!timer) timer=setInterval(()=>{ if (document.visibilityState==='visible' && state.tab==='live' && Date.now()>=entryFor(kind).nextAt) void load(kind); },30_000);
@@ -115,11 +120,11 @@ export function createLiveDashboards(core) {
     const data = entryFor(kind).data;
     if (!data) return;
     const safeCell = value => typeof value==='string' && /^[=+@\-\t\r]/.test(value) ? "'"+value : value;
-    const rows = kind === 'jobs'
+    const rows = !['jobs','airline'].includes(kind) ? context.exportRows(kind) : kind === 'jobs'
       ? [['Company','Title','Role','Location','Title level','Published','Updated','Source','Vacancy URL','Checked'],...filteredJobs().map(job=>[job.company,job.title,job.role,job.location,job.titleLevel,job.publishedAt,job.updatedAt,job.provider,job.url,data.fetchedAt])]
       : [['Airport','Name','Notice type','Original notice','Validity begins','Validity ends','Source last changed','Feed checked'],...filteredNotices().map(row=>[row.airport,row.airportName,row.type,row.notice,row.startsAt,row.endsAt,row.updatedAt,data.fetchedAt])];
     download(`${kind}-current-data.csv`,csv(rows.map(row=>row.map(safeCell))),'text/csv');
   }
 
-  return { sidebar, view:kind=>kind==='jobs'?jobsView():airlineView(), bind, load, reset:()=>Object.assign(state,defaults), exportCurrent, filteredJobs, filteredNotices, hasData:kind=>Boolean(entryFor(kind).data) };
+  return { sidebar, view:kind=>kind==='jobs'?jobsView():kind==='airline'?airlineView():status(kind)+context.view(kind), bind, load, reset:()=>{Object.assign(state,defaults);context.reset();}, exportCurrent, filteredJobs, filteredNotices, hasData:kind=>Boolean(entryFor(kind).data), context };
 }
