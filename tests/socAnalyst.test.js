@@ -66,6 +66,22 @@ test('provider failures, incomplete answers and uncited case-free answers are er
   await assert.rejects(runSocAnalyst(input,{apiKey:'test-only',fetchImpl:async()=>json(completed([finding]))}),/lacks case evidence/)
 })
 
+test('unavailable primary model falls back once before tool calls, preserving the actual model and compatible parameters',async()=>{
+  const requests=[]
+  const result=await runSocAnalyst(input,{apiKey:'test-only',fetchImpl:async(url,options)=>{
+    requests.push(JSON.parse(options.body))
+    if(requests.length===1)return {ok:false,status:403,json:async()=>({error:{type:'no_providers_available'}})}
+    if(requests.length===2)return json({...toolResponse,output:toolResponse.output.filter(row=>row.type!=='reasoning')})
+    return json({...completed([finding]),model:'openai/gpt-4.1-mini'})
+  }})
+  assert.equal(requests.length,3)
+  assert.equal(requests[1].model,'openai/gpt-4.1-mini');assert.equal(requests[1].reasoning,undefined);assert.equal(requests[1].include,undefined)
+  assert.equal(result.model,'openai/gpt-4.1-mini');assert.equal(result.routing.fallbackUsed,true)
+  let attempts=0
+  await assert.rejects(runSocAnalyst(input,{apiKey:'test-only',fetchImpl:async()=>{attempts++;return {ok:false,status:403,json:async()=>({error:{type:'no_providers_available'}})}}}))
+  assert.equal(attempts,2)
+})
+
 const response=()=>({headers:{},setHeader(key,value){this.headers[key]=value},status(value){this.statusCode=value;return this},json(value){this.body=value;return this},end(){return this}})
 const request=(body=input,origin='https://namansaini04.github.io')=>({method:'POST',headers:{origin,'content-type':'application/json','x-real-ip':'192.0.2.1'},body})
 test('public endpoint handles cross-origin preflights, rejects unrelated origins, validates inputs and bounds repeated requests',async()=>{

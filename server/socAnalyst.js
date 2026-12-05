@@ -73,19 +73,28 @@ Return up to six concise findings, usually 3–5, in plain text. Each finding mu
 
 const answerFormat={type:'json_schema',name:'soc_analysis',strict:true,schema:{type:'object',properties:{findings:{type:'array',minItems:1,maxItems:6,items:{type:'object',properties:{kind:{type:'string',enum:kinds},text:{type:'string'},sourceIds:{type:'array',minItems:1,maxItems:4,items:{type:'string'}}},required:['kind','text','sourceIds'],additionalProperties:false}},followUps:{type:'array',maxItems:3,items:{type:'string'}}},required:['findings','followUps'],additionalProperties:false}}
 
-export async function runSocAnalyst(input,{apiKey,model='openai/gpt-6.2-sol',fetchImpl=fetch,getThreats,signal}={}) {
+export async function runSocAnalyst(input,{apiKey,model='openai/gpt-6.2-sol',fallbackModel='openai/gpt-4.1-mini',fetchImpl=fetch,getThreats,signal}={}) {
   if(!apiKey)throw Object.assign(new Error('AI credentials unavailable'),{code:'ai_auth_required'})
   const {incidentId,question,history=[]}=validateSocInput(input)
   const messages=[{role:'developer',content:instructions+`\nSelected case: ${incidentId}.`},...history,{role:'user',content:question}]
   const sources=new Map(),checks=[]
-  let totalCalls=0,readCase=false,usedModel=model
+  let totalCalls=0,readCase=false,usedModel=model,requestModel=model,fallbackUsed=false
   for(let step=0;step<4;step++) {
     const allowTools=step<3&&totalCalls<6
     const response=await fetchImpl('https://ai-gateway.vercel.sh/v1/responses',{
       method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},signal,
-      body:JSON.stringify({model,input:messages,store:false,include:['reasoning.encrypted_content'],reasoning:{effort:'low'},max_output_tokens:2200,text:{format:answerFormat},...(allowTools?{tools:socTools,tool_choice:step===0?'required':'auto',parallel_tool_calls:true}:{tool_choice:'none'})}),
+      body:JSON.stringify({model:requestModel,input:messages,store:false,...(requestModel.startsWith('openai/gpt-6')?{include:['reasoning.encrypted_content'],reasoning:{effort:'low'}}:{}),max_output_tokens:2200,text:{format:answerFormat},...(allowTools?{tools:socTools,tool_choice:step===0?'required':'auto',parallel_tool_calls:true}:{tool_choice:'none'})}),
     })
-    if(!response.ok){const detail=await response.json().catch(()=>({}));const code=String(detail.error?.code||detail.error?.type||'');throw Object.assign(new Error('AI service unavailable'),{code:code==='customer_verification_required'?'ai_setup_required':response.status===402?'ai_credits_required':[401,403].includes(response.status)?'ai_auth_required':response.status===429?'rate_limited':'ai_unavailable',status:response.status,providerCode:/^[a-z_]{1,60}$/i.test(code)?code:undefined})}
+    if(!response.ok){
+      const detail=await response.json().catch(()=>({})),code=String(detail.error?.code||detail.error?.type||'')
+      // Only retry model availability before any tool exchange. Do not switch
+      // models inside a reasoning/tool transcript, or bypass account/budget errors.
+      if(code==='no_providers_available'&&step===0&&!totalCalls&&!fallbackUsed&&fallbackModel&&fallbackModel!==requestModel){
+        console.info('SOC analyst model fallback',{from:requestModel,to:fallbackModel,reason:code})
+        requestModel=fallbackModel;usedModel=fallbackModel;fallbackUsed=true;step--;continue
+      }
+      throw Object.assign(new Error('AI service unavailable'),{code:code==='customer_verification_required'?'ai_setup_required':response.status===402?'ai_credits_required':[401,403].includes(response.status)?'ai_auth_required':response.status===429?'rate_limited':'ai_unavailable',status:response.status,providerCode:/^[a-z_]{1,60}$/i.test(code)?code:undefined})
+    }
     const completion=await response.json()
     if(completion.status==='incomplete'||completion.error)throw new Error('AI answer incomplete')
     const output=completion.output||[],calls=output.filter(row=>row.type==='function_call')
@@ -109,7 +118,7 @@ export async function runSocAnalyst(input,{apiKey,model='openai/gpt-6.2-sol',fet
     for(const finding of answer.findings){if(!kinds.includes(finding.kind)||typeof finding.text!=='string'||!finding.text.trim()||finding.text.length>1400||!Array.isArray(finding.sourceIds)||!finding.sourceIds.length||finding.sourceIds.length>4||finding.sourceIds.some(id=>!sources.has(id)))throw new Error('Answer contains unsupported citations')}
     for(const finding of answer.findings){if(finding.kind==='recommendation'&&!finding.sourceIds.some(id=>id.startsWith('PB:')))throw new Error('Recommendation lacks playbook guidance');if(finding.kind==='observation'&&finding.sourceIds.some(id=>id.startsWith('CISA:')))throw new Error('Public context cannot be case evidence')}
     const cited=[...new Set(answer.findings.flatMap(row=>row.sourceIds))]
-    return {incidentId,model:usedModel,generatedAt:new Date().toISOString(),scope:'Synthetic case analysis; recommendations require human review. No operational actions are executed.',findings:answer.findings.map(({kind,text,sourceIds})=>({kind,text,sourceIds:[...new Set(sourceIds)]})),sources:cited.map(id=>sources.get(id)),checks,followUps:(Array.isArray(answer.followUps)?answer.followUps:[]).filter(value=>typeof value==='string'&&value.length<=160).slice(0,3)}
+    return {incidentId,model:usedModel,routing:{requestedModel:model,selectedModel:requestModel,fallbackUsed},generatedAt:new Date().toISOString(),scope:'Synthetic case analysis; recommendations require human review. No operational actions are executed.',findings:answer.findings.map(({kind,text,sourceIds})=>({kind,text,sourceIds:[...new Set(sourceIds)]})),sources:cited.map(id=>sources.get(id)),checks,followUps:(Array.isArray(answer.followUps)?answer.followUps:[]).filter(value=>typeof value==='string'&&value.length<=160).slice(0,3)}
   }
   throw new Error('Analysis exceeded its step limit')
 }
