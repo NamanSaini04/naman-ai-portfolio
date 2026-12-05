@@ -195,3 +195,10 @@ spend control. Credentials stay on the server. No provider errors or secrets
 are returned to visitors. A model/source failure never becomes a canned AI
 answer or changes the saved reports. `npm run test:soc` covers retrieval, source
 validation, context boundaries, errors, CORS, limits and conversation isolation.
+
+The initial production model check on 5 December 2026 returned Vercel’s
+`customer_verification_required` for both SOC and the existing portfolio
+assistant. The UI and deterministic contract tests pass; real-model answer
+quality remains unverified until the account owner completes Gateway payment
+method verification. The SOC UI identifies this as awaiting activation, rather
+than displaying a simulated answer.

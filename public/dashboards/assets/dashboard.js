@@ -1,4 +1,4 @@
-import { createRemainingDashboards } from './remaining.js?v=20261205-soc-ai-1';
+import { createRemainingDashboards } from './remaining.js?v=20261205-soc-ai-2';
 const page = document.body.dataset.page;
 const root = document.body.dataset.root || '../';
 const $ = (selector) => document.querySelector(selector);

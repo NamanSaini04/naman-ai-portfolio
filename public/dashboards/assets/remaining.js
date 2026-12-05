@@ -1,4 +1,4 @@
-import { createSocAnalyst } from './soc-analyst.js?v=20261205-soc-ai-1';
+import { createSocAnalyst } from './soc-analyst.js?v=20261205-soc-ai-2';
 import { createLiveDashboards } from './live.js?v=20261205-context-1';
 export function createRemainingDashboards(core) {
   const {state:s,tabItems,esc,num,money,compact,pct,clean,metrics,panel,note,insight,field,range,table,bars,lineChart,tabs,download,csv,getData,render,root}=core;

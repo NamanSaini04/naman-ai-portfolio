@@ -61,6 +61,7 @@ test('Responses tool loop passes reasoning and outputs forward, validates citati
 test('provider failures, incomplete answers and uncited case-free answers are errors, never fabricated analysis',async()=>{
   await assert.rejects(runSocAnalyst(input,{}),/credentials/)
   await assert.rejects(runSocAnalyst(input,{apiKey:'test-only',fetchImpl:async()=>({ok:false,status:402,json:async()=>({error:{code:'insufficient_funds'}})})}),error=>error.code==='ai_credits_required')
+  await assert.rejects(runSocAnalyst(input,{apiKey:'test-only',fetchImpl:async()=>({ok:false,status:403,json:async()=>({error:{type:'customer_verification_required'}})})}),error=>error.code==='ai_setup_required')
   await assert.rejects(runSocAnalyst(input,{apiKey:'test-only',fetchImpl:async()=>json({status:'incomplete',output:[]})}),/incomplete/)
   await assert.rejects(runSocAnalyst(input,{apiKey:'test-only',fetchImpl:async()=>json(completed([finding]))}),/lacks case evidence/)
 })
@@ -110,6 +111,6 @@ test('clearing an in-flight answer prevents a late response from reappearing and
   const first=fixture('INC-001'),pending=analyst.ask(first,'Pending question')
   analyst.clear(first);finish(json(frontResult('INC-001')));await pending
   assert.equal(analyst.hasAnswers(first),false);assert.ok(!analyst.view(first).includes('Pending question'))
-  const outage=frontend(async()=>({ok:false,status:503})).analyst
+  const outage=frontend(async()=>({ok:false,status:503,json:async()=>({})})).analyst
   await outage.ask(first,'Retry question');assert.match(outage.view(first),/could not complete this answer/);assert.equal(outage.hasAnswers(first),false)
 })

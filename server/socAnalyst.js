@@ -85,7 +85,7 @@ export async function runSocAnalyst(input,{apiKey,model='openai/gpt-6.2-sol',fet
       method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},signal,
       body:JSON.stringify({model,input:messages,store:false,include:['reasoning.encrypted_content'],reasoning:{effort:'low'},max_output_tokens:2200,text:{format:answerFormat},...(allowTools?{tools:socTools,tool_choice:step===0?'required':'auto',parallel_tool_calls:true}:{tool_choice:'none'})}),
     })
-    if(!response.ok){const detail=await response.json().catch(()=>({}));const code=String(detail.error?.code||detail.error?.type||'');throw Object.assign(new Error('AI service unavailable'),{code:response.status===402?'ai_credits_required':[401,403].includes(response.status)?'ai_auth_required':response.status===429?'rate_limited':'ai_unavailable',status:response.status,providerCode:/^[a-z_]{1,60}$/i.test(code)?code:undefined})}
+    if(!response.ok){const detail=await response.json().catch(()=>({}));const code=String(detail.error?.code||detail.error?.type||'');throw Object.assign(new Error('AI service unavailable'),{code:code==='customer_verification_required'?'ai_setup_required':response.status===402?'ai_credits_required':[401,403].includes(response.status)?'ai_auth_required':response.status===429?'rate_limited':'ai_unavailable',status:response.status,providerCode:/^[a-z_]{1,60}$/i.test(code)?code:undefined})}
     const completion=await response.json()
     if(completion.status==='incomplete'||completion.error)throw new Error('AI answer incomplete')
     const output=completion.output||[],calls=output.filter(row=>row.type==='function_call')

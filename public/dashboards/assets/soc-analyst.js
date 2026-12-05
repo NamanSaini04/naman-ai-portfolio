@@ -34,11 +34,11 @@ export function createSocAnalyst({esc,panel,note,render,download,fetchImpl=fetch
     entry.messages.push({role:'user',content:question});render()
     try {
       const response=await fetchImpl('https://naman-saini.com/api/soc-analyst',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({incidentId:item.incident_id,question,history}),signal:AbortSignal.any([entry.controller.signal,AbortSignal.timeout(80000)])})
-      if(!response.ok)throw Object.assign(new Error('AI unavailable'),{status:response.status})
+      if(!response.ok){const detail=await response.json().catch(()=>({}));throw Object.assign(new Error('AI unavailable'),{status:response.status,code:detail.code})}
       const result=validateResult(await response.json(),item.incident_id)
       if(entry.version!==version)return
       entry.messages.push({role:'assistant',result})
-    }catch(error){if(entry.version!==version)return;entry.error=error.status===429?'The AI analyst is busy. Wait a minute, then try again.':'The AI analyst could not complete this answer. Your saved evidence is still available. Try again shortly.';entry.draft=question;entry.messages.pop()}
+    }catch(error){if(entry.version!==version)return;entry.error=error.code==='ai_setup_required'?'The AI analyst is awaiting activation. The saved investigations and live threat intelligence remain available.':error.status===429?'The AI analyst is busy. Wait a minute, then try again.':'The AI analyst could not complete this answer. Your saved evidence is still available. Try again shortly.';entry.draft=question;entry.messages.pop()}
     finally{if(entry.version===version){entry.loading=false;render()}}
   }
   function clear(item){const entry=entryFor(item.incident_id);entry.version++;entry.controller?.abort();entry.messages=[];entry.loading=false;entry.error='';entry.draft='';render()}
