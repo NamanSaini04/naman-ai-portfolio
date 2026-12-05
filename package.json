@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "test:cv": "node --test tests/cvSelection.test.js",
-    "test:live": "node --test tests/liveDashboard.test.js",
+    "test:live": "node --test tests/liveDashboard.test.js tests/publicContext.test.js",
     "preview": "vite preview"
   },
   "dependencies": {

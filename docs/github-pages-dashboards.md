@@ -26,8 +26,8 @@ requires JavaScript. Fonts fall back to system fonts if Google Fonts is blocked.
 
 Entry HTML uses a release query on shared JavaScript and CSS URLs so returning visitors load the expanded collection rather than a previous browser-cached script. Update that release value when changing shared assets.
 
-The Job Market and Airline dashboards also offer live-data tabs via the existing
-Vercel portfolio API. The other six dashboards continue to use saved results.
+All eight dashboards offer live public-data views via the existing Vercel
+portfolio API. These are separate from the saved project results.
 No API keys, LLM calls, Python server or live transaction scoring are needed.
 The existing project repositories retain their complete original applications.
 
@@ -77,15 +77,37 @@ text, validity times and source-update times. Operating restrictions are not
 represented as blanket airport closures. These are US airport notices, not
 individual flight status or new delay-risk predictions.
 
-The API allows only these two hard-coded collections; it is not a generic URL
-proxy. It uses public GET endpoints without API credentials. CORS supports the
+The API allows only five hard-coded collections (`jobs`, `airline`, `threats`,
+`complaints`, `rates`); it is not a generic URL proxy. It uses public GET endpoints without API credentials. CORS supports the
 GitHub Pages dashboards. Edge/warm-instance caches are up to 15 minutes for jobs
-and 2 minutes for FAA notices, shortened for partial failures. Client refresh
+and 2 minutes for FAA notices, shortened for partial failures. Public-context
+feeds are cached for up to one hour, retaining their own publication dates. Client refresh
 runs only while the live view is open and visible. API failure retains the last
 successful check time and labels cached results stale; a cold outage is shown
 as unavailable. Historical snapshots are never substituted for live records.
 
+The four security dashboards share `kind=threats`, a current CISA KEV catalog
+feed. If cisa.gov is unavailable, the relay uses CISA’s own `cisagov/kev-data`
+GitHub mirror. Catalog version and source release time are independent of fetch
+time. “Unknown” ransomware use stays unknown. These records are external threat
+context; they are not project detections, new model evaluations or generated
+incident reports.
+
+Fraud uses `kind=complaints`, the latest 100 CFPB search results for `fraud`,
+sorted by received date. Only public metadata is relayed. Narratives, names,
+addresses and ZIP codes are excluded. The UI labels these as allegations,
+explains the bounded sample and publication delay, and does not rank companies
+by risk or change fraud-model scores.
+
+E-commerce uses `kind=rates`, current Frankfurter USD reference rates for ten
+quote currencies, with source dates and underlying observation-date spans.
+The illustrative converter does not alter historical Superstore totals or its
+saved forecast. Rates are references rather than live execution or checkout
+quotes; reference/pegged rates are distinguished when no contributing blended
+observations are returned.
+
 `assets/live.js` owns live filters, status, pagination and CSV exports;
+`assets/context.js` renders the three public-context feed types.
 `assets/live.css` retains the existing dashboard palettes. New API-fed CSV cells
 are protected against spreadsheet formula injection. The existing historical
 filters, calculations and exports remain independent.

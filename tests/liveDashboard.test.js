@@ -63,7 +63,7 @@ test('failed refresh retains the original check time and marks stale results; a 
 })
 
 function response() {return {headers:{},setHeader(key,value){this.headers[key]=value},status(code){this.statusCode=code;return this},json(value){this.data=value;return this},end(){return this}}}
-test('public relay allows only the two feeds and GET/HEAD, provides CORS and never turns an outage into empty live data', async () => {
+test('public relay allows only configured feeds and GET/HEAD, provides CORS and never turns an outage into empty live data', async () => {
   let calls=0
   const handler=createLiveDashboardHandler({get:async kind=>{calls++;if(kind==='airline')throw Error('private upstream diagnostic');return{kind,refreshAfterSeconds:900,jobs:[]}}})
   for(const [req,code] of [[{method:'POST',query:{kind:'jobs'}},405],[{method:'GET',query:{kind:'https://evil.example'}},400],[{method:'GET',query:{kind:'jobs'}},200],[{method:'GET',query:{kind:'airline'}},503]]){

@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const live = fs.readFileSync(new URL('../public/dashboards/assets/live.js', import.meta.url), 'utf8').replace('export function', 'function');
+const publicContext = fs.readFileSync(new URL('../public/dashboards/assets/context.js', import.meta.url), 'utf8').replace('export function', 'function');
+const live = fs.readFileSync(new URL('../public/dashboards/assets/live.js', import.meta.url), 'utf8').replace(/^import[^\n]+\n/, '').replace('export function', 'function');
 const remaining = fs.readFileSync(new URL('../public/dashboards/assets/remaining.js', import.meta.url), 'utf8').replace(/^import[^\n]+\n/, '').replace('export function', 'function');
-const source = live + '\n' + remaining + '\n' + fs.readFileSync(new URL('../public/dashboards/assets/dashboard.js', import.meta.url), 'utf8')
+const source = publicContext + '\n' + live + '\n' + remaining + '\n' + fs.readFileSync(new URL('../public/dashboards/assets/dashboard.js', import.meta.url), 'utf8')
   .replace(/^import[^\n]+\n/, '')
   .replaceAll('import.meta.url', '"https://example.com/assets/dashboard.js"')
   .replace(/init\(\);\s*$/, '');
@@ -143,4 +144,12 @@ assert.equal(soc.snapshot.cases.length,3);
 for (const result of soc.snapshot.cases) assert.ok(result.recommendations.every(r=>r.requires_approval));
 assert.equal(JSON.parse(captureExport(soc).content).status, 'awaiting_analyst_review');
 assert.ok(JSON.parse(captureExport(soc).content).browser_demo.review_scope.includes('no operational actions'));
-console.log(`Passed source totals, combined filters, RFM coverage, 99 fraud thresholds, six verifier exports and ${rendered} rendered dashboard views.`);
+for (const page of ['jobs','airline','soc','postmortem','incidents','intrusion','fraud','sales']) {
+  const context=load(page);
+  call(context,'state.tab="live"');
+  const html=call(context,`extra.liveView("${page}")`);
+  assert.ok(html.includes('aria-selected="true"'),`${page} live tab is not selected`);
+  assert.ok(html.includes('role="tabpanel"'),`${page} live view is missing its panel`);
+  assert.ok(!/\b(?:NaN|undefined|Infinity)\b/.test(html),`${page} live shell contains invalid values`);
+}
+console.log(`Passed source totals, combined filters, RFM coverage, 99 fraud thresholds, six verifier exports, ${rendered} historical dashboard views and all eight live-view shells.`);

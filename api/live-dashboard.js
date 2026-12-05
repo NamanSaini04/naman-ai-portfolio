@@ -1,4 +1,4 @@
-import { createLiveDashboardService } from '../server/liveDashboard.js'
+import { createLiveDashboardService, liveFeedKinds } from '../server/liveDashboard.js'
 
 const service = createLiveDashboardService()
 
@@ -11,7 +11,7 @@ export function createLiveDashboardHandler(liveService = service) {
       return res.status(405).json({ error: 'Use GET for public dashboard data.' })
     }
     const kind = req.query?.kind
-    if (!['jobs', 'airline'].includes(kind)) return res.status(400).json({ error: 'Choose the jobs or airline dashboard.' })
+    if (!liveFeedKinds.includes(kind)) return res.status(400).json({ error: 'Choose a supported public dashboard feed.' })
     try {
       const data = await liveService.get(kind)
       res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${data.refreshAfterSeconds}`)

@@ -1,3 +1,7 @@
+import { collectPublicContext, publicContextKinds } from './publicContext.js'
+
+export const liveFeedKinds = ['jobs', 'airline', ...publicContextKinds]
+
 // The same public boards already tracked by the original job-market project.
 export const jobBoards = [
   ['Monzo', 'greenhouse', 'monzo'], ['Deliveroo', 'greenhouse', 'deliveroo'],
@@ -144,6 +148,7 @@ export function createLiveDashboardService({ fetchImpl = fetch, now = Date.now, 
   }))
 
   async function collect(kind) {
+    if (publicContextKinds.includes(kind)) return collectPublicContext(kind,getJson)
     if (kind === 'airline') {
       const notices = normalizeAirports(await getJson(faaUrl))
       return { kind, status: 'ok', notices, source: { name: 'FAA National Airspace System Status', url: 'https://nasstatus.faa.gov/', api: faaUrl }, coverage: 'Published US airport notices; restrictions may apply only to specific operations or aircraft.', refreshAfterSeconds: 120 }
@@ -160,7 +165,7 @@ export function createLiveDashboardService({ fetchImpl = fetch, now = Date.now, 
   }
 
   async function get(kind) {
-    if (!['jobs', 'airline'].includes(kind)) throw new Error('Unknown live dashboard')
+    if (!liveFeedKinds.includes(kind)) throw new Error('Unknown live dashboard')
     const stored = cache.get(kind)
     if (stored && now() - stored.at < stored.data.refreshAfterSeconds * 1000) return stored.data
     if (pending.has(kind)) return pending.get(kind)
