@@ -26,14 +26,16 @@ requires JavaScript. Fonts fall back to system fonts if Google Fonts is blocked.
 
 Entry HTML uses a release query on shared JavaScript and CSS URLs so returning visitors load the expanded collection rather than a previous browser-cached script. Update that release value when changing shared assets.
 
-No API secrets, LLM calls, Python server or live transaction scoring are needed.
+The Job Market and Airline dashboards also offer live-data tabs via the existing
+Vercel portfolio API. The other six dashboards continue to use saved results.
+No API keys, LLM calls, Python server or live transaction scoring are needed.
 The existing project repositories retain their complete original applications.
 
 ## Data provenance and limits
 
 `data/manifest.json` records each source commit. Each dashboard links directly
-to its source revision. Snapshot export is manual; these are historical project
-results, not a live data feed.
+to its source revision. Snapshot export is manual; historical tabs retain those fixed project results.
+Live tabs are separate and show when their public sources were checked.
 
 - **Intrusion:** the four original CSV exports, with all seven models on both
   benchmarks. Only UNSW-NB15 has an exported per-class score table; CICIDS2017
@@ -58,7 +60,45 @@ results, not a live data feed.
 - **Incidents:** the original cleaning pipeline reproduces 18,000 synthetic records and the saved headline totals. Null response times stay null and are excluded from the SLA denominator. A pandas-2 compatibility adapter changes only the text-column selector; totals and rates are asserted against the repository output.
 - **Airline:** committed 2015 aggregates preserve carrier-specific and national scopes. The external 2024 benchmark remains a separate tab. Cost recovery is an explicitly hypothetical scenario.
 - **SOC:** the deterministic workflow runs once per fixture during export, producing three saved investigations and original PDFs. Analyst review runs in session storage in the browser. Reviewed JSON includes that session history; original PDFs remain unreviewed snapshots. No actions or API calls are executed.
-- **Jobs:** all six committed aggregate exports, including source completeness and low-sample flags. The data date remains visible; this is not a current vacancy feed. Role and seniority salary quantiles are not averaged together.
+- **Jobs:** all six committed aggregate exports, including source completeness and low-sample flags. The data date remains visible; the historical analytics remain fixed. A separate Live vacancies tab retrieves current employer postings. Role and seniority salary quantiles are not averaged together.
+
+## Live public-data views
+
+`GET https://naman-saini.com/api/live-dashboard?kind=jobs` queries the same 19
+public company boards configured in the original project (Greenhouse, Ashby,
+Lever). Only data/AI titles are returned. Unlisted Ashby postings and unsafe
+source URLs are excluded. Location and career level are indicative; visitors
+must verify requirements in the linked employer advert. The response reports
+unavailable boards and never treats a failed source as an empty board.
+
+`GET https://naman-saini.com/api/live-dashboard?kind=airline` reads the FAA NAS
+`https://nasstatus.faa.gov/api/airport-events` feed. It preserves original notice
+text, validity times and source-update times. Operating restrictions are not
+represented as blanket airport closures. These are US airport notices, not
+individual flight status or new delay-risk predictions.
+
+The API allows only these two hard-coded collections; it is not a generic URL
+proxy. It uses public GET endpoints without API credentials. CORS supports the
+GitHub Pages dashboards. Edge/warm-instance caches are up to 15 minutes for jobs
+and 2 minutes for FAA notices, shortened for partial failures. Client refresh
+runs only while the live view is open and visible. API failure retains the last
+successful check time and labels cached results stale; a cold outage is shown
+as unavailable. Historical snapshots are never substituted for live records.
+
+`assets/live.js` owns live filters, status, pagination and CSV exports;
+`assets/live.css` retains the existing dashboard palettes. New API-fed CSV cells
+are protected against spreadsheet formula injection. The existing historical
+filters, calculations and exports remain independent.
+
+Validation:
+
+```sh
+npm run test:live
+node scripts/check-dashboard-data.mjs
+node scripts/check-dashboard-colours.mjs
+npm run test:cv
+npm run build
+```
 
 ## Refreshing the data
 
@@ -86,7 +126,7 @@ the original verifier. It makes no live LLM requests.
    the `.nojekyll` marker, and commit/push that branch.
 3. Repository **Settings → Pages** uses **Deploy from a branch**, **gh-pages**,
    **/(root)**. GitHub's automatic Pages deployment publishes branch updates.
-4. Verify the hub, all four pages, controls and downloads on the deployed URL.
+4. Verify the hub, all eight pages, controls and downloads on the deployed URL.
 
 For example, an isolated worktree can publish without changing the main checkout:
 

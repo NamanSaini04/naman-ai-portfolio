@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const remaining = fs.readFileSync(new URL('../public/dashboards/assets/remaining.js', import.meta.url), 'utf8').replace('export function', 'function');
-const source = remaining + '\n' + fs.readFileSync(new URL('../public/dashboards/assets/dashboard.js', import.meta.url), 'utf8')
+const live = fs.readFileSync(new URL('../public/dashboards/assets/live.js', import.meta.url), 'utf8').replace('export function', 'function');
+const remaining = fs.readFileSync(new URL('../public/dashboards/assets/remaining.js', import.meta.url), 'utf8').replace(/^import[^\n]+\n/, '').replace('export function', 'function');
+const source = live + '\n' + remaining + '\n' + fs.readFileSync(new URL('../public/dashboards/assets/dashboard.js', import.meta.url), 'utf8')
   .replace(/^import[^\n]+\n/, '')
   .replaceAll('import.meta.url', '"https://example.com/assets/dashboard.js"')
   .replace(/init\(\);\s*$/, '');

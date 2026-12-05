@@ -177,10 +177,10 @@ export const caseStudies = {
     ],
     caveat: 'Historical 2015 US data only; not a current airline performance ranking. Reported delay causes reflect source classifications, and a time-of-day pattern alone cannot prove a specific cause. Dollar-cost and recovery scenarios in the report are illustrative estimates, not realised savings; the preliminary predictive model is not deployment-ready.',
     dashboard: 'https://namansaini04.github.io/naman-ai-portfolio/airline/',
-    dashboardType: 'GitHub Pages dashboard · 2015 US flight analytics',
+    dashboardType: 'GitHub Pages dashboard · 2015 flight analytics + live FAA airport notices',
     localCommand: 'streamlit run dashboard/app.py',
     sourceEvidence: 'https://github.com/NamanSaini04/airline-delay-analytics/blob/main/reports/executive_summary.md',
-    dashboardLabel: 'Explore delay patterns and compare airlines and airports in the 2015 US flight data',
+    dashboardLabel: 'Explore 2015 flight patterns and current FAA airport operating notices',
     visual: {
       src: 'https://raw.githubusercontent.com/NamanSaini04/airline-delay-analytics/main/reports/figures/02_hourly_cascade.png',
       alt: 'Hourly airline-delay cascade analysis chart based on 2015 US flight records',
@@ -211,8 +211,8 @@ export const caseStudies = {
     ],
     caveat: 'A limited set of tracked boards plus sampled Reed searches, manually refreshed public snapshots, and short historical coverage. Counts must not be presented as a complete UK labour-market census.',
     dashboard: 'https://namansaini04.github.io/naman-ai-portfolio/jobs/',
-    dashboardType: 'GitHub Pages dashboard · Versioned historical snapshot',
-    dashboardLabel: 'Explore dated UK hiring snapshots, skills, stated salaries and companies',
+    dashboardType: 'GitHub Pages dashboard · Historical UK analytics + live employer vacancies',
+    dashboardLabel: 'Explore dated UK hiring analytics and current data/AI vacancies from tracked employers',
     sourceEvidence: 'https://github.com/NamanSaini04/job-market-data-platform/blob/main/docs/05_dashboard.md'
   },
   'incident-analytics': {

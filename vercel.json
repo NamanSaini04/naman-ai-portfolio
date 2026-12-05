@@ -1,5 +1,8 @@
 {
   "functions": {
+    "api/live-dashboard.js": {
+      "maxDuration": 30
+    },
     "api/portfolio-chat.js": {
       "maxDuration": 45
     }
