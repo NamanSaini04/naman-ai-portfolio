@@ -28,7 +28,7 @@ Entry HTML uses a release query on shared JavaScript and CSS URLs so returning v
 
 All eight dashboards offer live public-data views via the existing Vercel
 portfolio API. These are separate from the saved project results.
-No API keys, LLM calls, Python server or live transaction scoring are needed.
+Historical and public-data views need no API keys, LLM calls, Python server or live transaction scoring. The optional SOC AI analyst uses the existing server-side AI Gateway connection.
 The existing project repositories retain their complete original applications.
 
 ## Data provenance and limits
@@ -163,3 +163,35 @@ git -C /tmp/naman-dashboard-pages push origin gh-pages
 The legacy `NamanSaini04.github.io` repository's obsolete `www.naman-saini.com`
 custom-domain association was removed to prevent project Pages sites inheriting
 a redirect to the Vercel portfolio. No production DNS records were changed.
+
+## SOC AI analyst
+
+The SOC dashboard has a separate AI analyst tab backed by
+`POST https://naman-saini.com/api/soc-analyst`. It calls `openai/gpt-6.2-sol`
+through the existing AI Gateway connection using the Responses API.
+`SOC_ANALYST_MODEL` can override the server model; the browser cannot choose it.
+The existing portfolio assistant is unchanged.
+
+The bounded tool loop reads only the selected bundled synthetic case, retrieves
+matching sections of that case’s saved playbook, and optionally searches the
+existing cached CISA feed for a product/vendor or CVE. It does not access a live
+SIEM, evaluate indicator reputation, accept uploaded evidence, read browser
+review notes or execute operational actions. CISA results retain source dates
+and stale status and do not establish applicability to a synthetic incident.
+
+Each generated finding carries source IDs. The server rejects unknown IDs and
+answers that have not read the case; this verifies source identity, not semantic
+entailment or model accuracy. The UI separates observations, hypotheses, gaps,
+proposed recommendations and public context, and exposes source excerpts.
+Conversations are held in tab memory per case, with optional JSON export. A
+question is sent only on an explicit button/form action. Client history is
+bounded and treated as untrusted; the server retrieves evidence afresh.
+
+The endpoint allows the portfolio and GitHub Pages origins and handles CORS
+preflights. Input, tool calls, response tokens, request duration and warm-instance
+burst/concurrency/hourly traffic are bounded. These best-effort instance limits
+are not a durable global spending cap; Gateway account budgets remain the total
+spend control. Credentials stay on the server. No provider errors or secrets
+are returned to visitors. A model/source failure never becomes a canned AI
+answer or changes the saved reports. `npm run test:soc` covers retrieval, source
+validation, context boundaries, errors, CORS, limits and conversation isolation.

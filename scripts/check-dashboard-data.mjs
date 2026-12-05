@@ -2,16 +2,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
+const socAnalyst = fs.readFileSync(new URL('../public/dashboards/assets/soc-analyst.js', import.meta.url), 'utf8').replace('export function', 'function');
 const publicContext = fs.readFileSync(new URL('../public/dashboards/assets/context.js', import.meta.url), 'utf8').replace('export function', 'function');
 const live = fs.readFileSync(new URL('../public/dashboards/assets/live.js', import.meta.url), 'utf8').replace(/^import[^\n]+\n/, '').replace('export function', 'function');
-const remaining = fs.readFileSync(new URL('../public/dashboards/assets/remaining.js', import.meta.url), 'utf8').replace(/^import[^\n]+\n/, '').replace('export function', 'function');
-const source = publicContext + '\n' + live + '\n' + remaining + '\n' + fs.readFileSync(new URL('../public/dashboards/assets/dashboard.js', import.meta.url), 'utf8')
+const remaining = fs.readFileSync(new URL('../public/dashboards/assets/remaining.js', import.meta.url), 'utf8').replace(/^(?:import[^\n]+\n)+/, '').replace('export function', 'function');
+const source = socAnalyst + '\n' + publicContext + '\n' + live + '\n' + remaining + '\n' + fs.readFileSync(new URL('../public/dashboards/assets/dashboard.js', import.meta.url), 'utf8')
   .replace(/^import[^\n]+\n/, '')
   .replaceAll('import.meta.url', '"https://example.com/assets/dashboard.js"')
   .replace(/init\(\);\s*$/, '');
 const read = key => JSON.parse(fs.readFileSync(new URL(`../public/dashboards/data/${key}.json`, import.meta.url)));
 const load = page => {
-  const context = vm.createContext({document: {body: {dataset: {page, root: '../'}}, querySelector: () => null}, console, Intl, URL, Set, Map, structuredClone});
+  const context = vm.createContext({document: {body: {dataset: {page, root: '../'}}, querySelector: () => null}, console, Intl, URL, Set, Map, structuredClone, fetch:()=>{throw new Error('Unexpected request during view rendering')}});
   vm.runInContext(source, context);
   context.snapshot = read(page);
   vm.runInContext('data = snapshot; if (page === "sales") salesRows = data.rows.map(row => Object.fromEntries(data.columns.map((key, i) => [key, row[i]]))); extra.init(page);', context);
@@ -152,4 +153,13 @@ for (const page of ['jobs','airline','soc','postmortem','incidents','intrusion',
   assert.ok(html.includes('role="tabpanel"'),`${page} live view is missing its panel`);
   assert.ok(!/\b(?:NaN|undefined|Infinity)\b/.test(html),`${page} live shell contains invalid values`);
 }
-console.log(`Passed source totals, combined filters, RFM coverage, 99 fraud thresholds, six verifier exports, ${rendered} historical dashboard views and all eight live-view shells.`);
+for(let i=0;i<3;i++){
+  call(soc,`state.socCase='${i}';state.tab='analyst'`);
+  const html=call(soc,'extra.view("soc")');
+  assert.ok(html.includes(soc.snapshot.cases[i].incident_id));
+  assert.ok(html.includes('Ask the AI analyst'));
+  assert.ok(html.includes('soc-ai-form'));
+  assert.ok(!/\b(?:NaN|undefined|Infinity)\b/.test(html));
+  assert.equal(call(soc,'extra.canExport("soc")'),false);
+}
+console.log(`Passed all three AI-analyst shells and source totals, combined filters, RFM coverage, 99 fraud thresholds, six verifier exports, ${rendered} historical dashboard views and all eight live-view shells.`);

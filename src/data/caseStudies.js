@@ -142,10 +142,10 @@ export const caseStudies = {
       'I added a review step where an analyst can approve or reject recommendations and keep a history of those decisions. No action is carried out on a real account or device; the goal is to demonstrate responsible human oversight.',
       'The finished workflow passed all 20 automated tests. The three labelled synthetic cases also passed the included classification, severity, ATT&CK, citation and approval checks, but three examples are not enough to claim real-world detection performance.',
     ],
-    caveat: 'The public dashboard displays three saved synthetic investigations and a browser-only analyst review flow. The source workflow uses TF-IDF retrieval. Review decisions stay in the current tab and do not execute security actions. This is not a production SOC, real SIEM integration or statistically meaningful detection evaluation.',
+    caveat: 'The public dashboard displays three saved synthetic investigations, a browser-only review flow and an LLM analyst that answers from the selected evidence and retrieved playbook sections. The original source workflow uses TF-IDF retrieval; the dashboard AI analyst uses lexical section retrieval. Generated answers and citations require human review. Review decisions stay in the current tab and do not execute security actions. This is not a production SOC, real SIEM integration or statistically meaningful detection evaluation.',
     dashboard: 'https://namansaini04.github.io/naman-ai-portfolio/soc/',
-    dashboardType: 'GitHub Pages · Saved investigations + browser review + CISA context',
-    dashboardLabel: 'Select a saved synthetic investigation, inspect evidence, record a browser-only review and export the report',
+    dashboardType: 'GitHub Pages · Evidence-grounded AI analyst + saved investigations + CISA context',
+    dashboardLabel: 'Ask the AI analyst about a synthetic case, inspect its cited evidence, review recommendations and export the analysis',
     sourceEvidence: 'https://github.com/NamanSaini04/soc-copilot/blob/main/README.md',
     visual: {
       src: 'https://raw.githubusercontent.com/NamanSaini04/soc-copilot/main/reports/technical/assets/dashboard_preview.png',

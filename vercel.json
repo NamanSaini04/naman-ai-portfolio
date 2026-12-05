@@ -5,6 +5,10 @@
     },
     "api/portfolio-chat.js": {
       "maxDuration": 45
+    },
+    "api/soc-analyst.js": {
+      "maxDuration": 90,
+      "includeFiles": "public/dashboards/data/soc.json"
     }
   },
   "rewrites": [
